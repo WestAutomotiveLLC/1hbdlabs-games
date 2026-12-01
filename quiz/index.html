@@ -129,12 +129,13 @@ function track(name, params) {
 // langs: the languages each game covers. A game is only recommended when it
 // has both the language being learned and the player's own (page) language,
 // so not every game shows up for every language. Edit these lists when a game
-// adds or drops a language. play: a browser game, no download needed.
+// adds or drops a language. Language.io is on the App Store only for now; its
+// get page sends Android phones and computers to the browser version.
 var GAMES = {
   lt: { icon: '../assets/translator-icon.png', name: 'The Last Translator', words: 900, get: '../get/', page: '../the-last-translator/', langs: ['en', 'es', 'tl', 'fr', 'ko'] },
   wb: { icon: '../assets/wordbust-icon.png', name: 'WordBust', words: 600, get: '../get/wordbust/', page: '../wordbust/', langs: ['en', 'es', 'tl'] },
   tomato: { icon: '../assets/tomato-icon.png', name: 'Tomato Escape', words: 250, get: TOMATO_GET, page: '../tomato-escape/', langs: ['en', 'es', 'fr', 'tl'] },
-  lio: { icon: '../assets/languageio-icon.png', name: 'Language.io', words: 900, play: '../language-io/', page: '../language-io/', langs: ['en', 'es', 'tl', 'fr', 'ko'] }
+  lio: { icon: '../assets/languageio-icon.png', name: 'Language.io', words: 900, get: '../get/language-io/', play: true, page: '../language-io/', langs: ['en', 'es', 'tl', 'fr', 'ko'] }
 };
 var GAME_ORDER = ['lt', 'wb', 'tomato', 'lio'];
 var LEARN = ['es', 'en', 'fr', 'tl', 'ko'];
@@ -260,10 +261,10 @@ var T = {
       lt: 'Battle through story worlds where every correct answer lands a hit.',
       wb: 'Catch falling words before they hit the top. An arcade game that teaches 600 words.',
       tomato: 'Help a spy tomato escape the sauce factory. Every gate opens with a word.',
-      lio: 'A blob battle where every bump is a word duel. Plays right in your browser.'
+      lio: 'A blob battle where every bump is a word duel. On the App Store, or play right in your browser.'
     },
     words: '{n} words · free to download',
-    wordsPlay: '{n} words · free in your browser',
+    wordsPlay: '{n} words · free on iPhone or in your browser',
     play: 'Play free now',
     madeFor: "This game was made for your learning type. It's designed to make you forget you're learning, and give you the tools to start speaking.",
     plan: 'Your plan: 10 words a day.',
@@ -369,10 +370,10 @@ var T = {
       lt: 'Pelea en mundos con historia donde cada respuesta correcta es un golpe.',
       wb: 'Atrapa las palabras que caen antes de que lleguen arriba. Un arcade que enseña 600 palabras.',
       tomato: 'Ayuda a un tomate espía a escapar de la fábrica de salsa. Cada puerta se abre con una palabra.',
-      lio: 'Una batalla de blobs donde cada choque es un duelo de palabras. Se juega en tu navegador.'
+      lio: 'Una batalla de blobs donde cada choque es un duelo de palabras. En el App Store, o juega en tu navegador.'
     },
     words: '{n} palabras · descarga gratis',
-    wordsPlay: '{n} palabras · gratis en tu navegador',
+    wordsPlay: '{n} palabras · gratis en iPhone o en tu navegador',
     play: 'Jugar gratis ahora',
     madeFor: 'Este juego fue hecho para tu forma de aprender. Está diseñado para que olvides que estás aprendiendo, y te da las herramientas para empezar a hablar.',
     plan: 'Tu plan: 10 palabras al día.',
@@ -478,10 +479,10 @@ var T = {
       lt: 'Lumaban sa mga mundo ng kwento kung saan bawat tamang sagot ay isang tama sa kalaban.',
       wb: 'Saluhin ang mga bumabagsak na salita bago umabot sa itaas. Arcade na nagtuturo ng 600 salita.',
       tomato: 'Tulungan ang espiyang kamatis na tumakas sa pabrika ng sarsa. Bawat gate ay nabubuksan ng isang salita.',
-      lio: 'Blob battle kung saan bawat banggaan ay word duel. Nilalaro mismo sa browser mo.'
+      lio: 'Blob battle kung saan bawat banggaan ay word duel. Nasa App Store, o laruin sa browser mo.'
     },
     words: '{n} salita · libreng i-download',
-    wordsPlay: '{n} salita · libre sa browser',
+    wordsPlay: '{n} salita · libre sa iPhone o sa browser',
     play: 'Laruin nang libre ngayon',
     madeFor: 'Ginawa ang larong ito para sa klase mo ng pag-aaral. Dinisenyo ito para makalimutan mong nag-aaral ka, at bigyan ka ng tools para magsimulang magsalita.',
     plan: 'Ang plano mo: 10 salita kada araw.',
@@ -754,7 +755,6 @@ function teaches(key) {
 
 function storeLink(key) {
   var g = GAMES[key];
-  if (g.play) return g.play + '?lang=' + (lang === 'tl' ? 'fil' : lang) + '&s=quiz_' + lang;
   return g.get ? g.get + '?s=quiz_' + lang : null;
 }
 
@@ -854,7 +854,7 @@ function renderResult() {
 // Count every tap on a store link (main button, "also great for you", "start
 // today while you wait") as a download click for that game.
 screen.addEventListener('click', function (e) {
-  var a = e.target.closest('a[href*="/get/"], a[href*="language-io/?"]');
+  var a = e.target.closest('a[href*="/get/"]');
   if (!a) return;
   var href = a.getAttribute('href');
   track('quiz_download', { game: /language-io/.test(href) ? 'lio' : /wordbust/.test(href) ? 'wb' : /tomato/.test(href) ? 'tomato' : 'lt' });

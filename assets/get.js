@@ -12,7 +12,8 @@
   var isAndroid = /Android/i.test(ua);
 
   var source = new URLSearchParams(location.search).get('s');
-  if (source && /^[\w-]{1,40}$/.test(source)) {
+  // Only Google Play takes the referrer; an Android link to a browser game doesn't.
+  if (source && /^[\w-]{1,40}$/.test(source) && /play\.google\.com/.test(android)) {
     android += '&referrer=' + encodeURIComponent('utm_source=' + source + '&utm_medium=social');
     document.querySelector('[data-store="android"]').href = android;
   }
