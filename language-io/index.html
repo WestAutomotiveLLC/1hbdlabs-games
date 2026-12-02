@@ -148,7 +148,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   text-transform:uppercase;color:#d9a6ff;pointer-events:none;text-shadow:0 0 12px rgba(160,60,255,.8)}
 
 /* ---------- duel card ---------- */
-#duel{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));
+#duel{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--kb,0px) + env(safe-area-inset-bottom,0px));
   width:min(560px,calc(100% - 32px));box-sizing:border-box;background:var(--panel);border:1.5px solid var(--bubble);border-radius:22px;
   padding:14px 16px 16px;display:grid;gap:10px;box-shadow:0 0 0 6px rgba(143,220,255,.08),0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
 #duel.revenge{border-color:var(--ember);box-shadow:0 0 0 6px rgba(255,159,74,.1),0 20px 60px rgba(0,0,0,.5)}
@@ -176,6 +176,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .d-opts span{overflow-wrap:anywhere;min-width:0}
 .d-status{min-height:20px;font-size:14px;text-align:center;color:var(--muted)}
 .d-status.good{color:var(--good)} .d-status.bad{color:var(--bad)}
+/* Hard level: type the answer */
+#duel{grid-template-columns:minmax(0,1fr)}
+.d-type{display:flex;gap:8px;min-width:0}
+.d-type[hidden],.d-opts[hidden]{display:none}
+.d-type input{flex:1;width:0;min-width:0;min-height:52px;box-sizing:border-box;background:var(--ink-2);border:1.5px solid var(--line);border-radius:14px;
+  padding:8px 14px;color:var(--text);font:700 20px var(--body)}
+.d-type input:focus{outline:none;border-color:var(--bubble)}
+.d-type input.right{border-color:var(--good);background:rgba(70,224,154,.18)}
+.d-type input.wrong{border-color:var(--bad);animation:shake .3s}
+.d-type button{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--bubble);color:#06202c;font:800 16px var(--body);cursor:pointer}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 @media (max-width:560px){
   #lb{min-width:0;font-size:11px;padding:6px 8px;top:calc(100px + env(safe-area-inset-top,0px));opacity:.85}
@@ -217,6 +228,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <button type="button" data-i="2"><kbd>3</kbd><span></span></button>
     <button type="button" data-i="3"><kbd>4</kbd><span></span></button>
   </div>
+  <form class="d-type" id="dType" hidden autocomplete="off">
+    <input id="dInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-label="Your answer">
+    <button type="submit" id="dGo">Go</button>
+  </form>
   <div class="d-status" id="dStatus"></div>
 </div>
 
@@ -229,6 +244,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <div class="field"><label for="speakIn" data-i18n="speak">I speak</label><select id="speakIn"></select></div>
       <div class="field"><label for="learnIn" data-i18n="learning">I'm learning</label><select id="learnIn"></select></div>
     </div>
+    <div class="field"><label for="levelIn" data-i18n="level">Level</label>
+      <select id="levelIn"><option value="normal" data-i18n="lvlNormal">Normal: pick the answer</option><option value="hard" data-i18n="lvlHard">Hard: type the answer</option></select></div>
     <div class="field" hidden><!-- streak look preview, test builds only -->
       <label for="streakIn"><span data-i18n="streak">Daily streak</span> <span class="hint" data-i18n="streakTest">(test setting)</span></label>
       <select id="streakIn">
@@ -1284,6 +1301,7 @@ const I18N = {
     youTook: "You took {n} from {name}", tookFromYou: "{name} took {n} from you",
     youAttacked: "You attacked {name}", attackedYou: "{name} attacked you",
     winEat: "Win: you eat them (+{n})", win: "Win: +{n}", loseEaten: "Lose: you get eaten", lose: "Lose: -{n}",
+    level: "Level", lvlNormal: "Normal: pick the answer", lvlHard: "Hard: type the answer", typeIn: "Type it in {lang}", typeGo: "Go", tryAgain: "Not quite. Try again!",
     answerFirst: "Answer first.", getReady: "Get ready…", thinking: "{name} is thinking…",
     unlocked: "Lesson {a} complete! Lesson {b} unlocked", notQuite: "Not quite. Waiting on your opponent…",
     youFirst: "You answered first!", oppFirst: "{name} answered first",
@@ -1327,6 +1345,7 @@ const I18N = {
     youTook: "Le quitaste {n} a {name}", tookFromYou: "{name} te quitó {n}",
     youAttacked: "Atacaste a {name}", attackedYou: "{name} te atacó",
     winEat: "Ganas: te lo comes (+{n})", win: "Ganas: +{n}", loseEaten: "Pierdes: te comen", lose: "Pierdes: -{n}",
+    level: "Nivel", lvlNormal: "Normal: elige la respuesta", lvlHard: "Difícil: escribe la respuesta", typeIn: "Escríbelo en {lang}", typeGo: "Ir", tryAgain: "Casi. ¡Inténtalo otra vez!",
     answerFirst: "Responde primero.", getReady: "Prepárate…", thinking: "{name} está pensando…",
     unlocked: "¡Lección {a} completada! Lección {b} desbloqueada", notQuite: "Casi. Esperando a tu rival…",
     youFirst: "¡Respondiste primero!", oppFirst: "{name} respondió primero",
@@ -1370,6 +1389,7 @@ const I18N = {
     youTook: "Tu as pris {n} à {name}", tookFromYou: "{name} t'a pris {n}",
     youAttacked: "Tu as attaqué {name}", attackedYou: "{name} t'a attaqué",
     winEat: "Victoire : tu le manges (+{n})", win: "Victoire : +{n}", loseEaten: "Défaite : tu es mangé", lose: "Défaite : -{n}",
+    level: "Niveau", lvlNormal: "Normal : choisis la réponse", lvlHard: "Difficile : écris la réponse", typeIn: "Écris-le en {lang}", typeGo: "OK", tryAgain: "Pas tout à fait. Réessaie !",
     answerFirst: "Réponds en premier.", getReady: "Prépare-toi…", thinking: "{name} réfléchit…",
     unlocked: "Leçon {a} terminée ! Leçon {b} débloquée", notQuite: "Pas tout à fait. On attend ton adversaire…",
     youFirst: "Tu as répondu en premier !", oppFirst: "{name} a répondu en premier",
@@ -1413,6 +1433,7 @@ const I18N = {
     youTook: "{name}에게서 {n} 가져왔어요", tookFromYou: "{name}이(가) {n} 가져갔어요",
     youAttacked: "{name}을(를) 공격했어요", attackedYou: "{name}이(가) 공격했어요",
     winEat: "이기면: 잡아먹기 (+{n})", win: "이기면: +{n}", loseEaten: "지면: 먹혀요", lose: "지면: -{n}",
+    level: "난이도", lvlNormal: "보통: 답 고르기", lvlHard: "어려움: 답 입력하기", typeIn: "{lang}로 입력하세요", typeGo: "확인", tryAgain: "아쉬워요. 다시 해 보세요!",
     answerFirst: "먼저 맞히세요.", getReady: "준비하세요…", thinking: "{name}이(가) 생각 중…",
     unlocked: "레슨 {a} 완료! 레슨 {b} 열림", notQuite: "아쉬워요. 상대를 기다리는 중…",
     youFirst: "먼저 맞혔어요!", oppFirst: "{name}이(가) 먼저 맞혔어요",
@@ -1456,6 +1477,7 @@ const I18N = {
     youTook: "Kumuha ka ng {n} kay {name}", tookFromYou: "Kumuha si {name} ng {n} sa iyo",
     youAttacked: "Inatake mo si {name}", attackedYou: "Inatake ka ni {name}",
     winEat: "Panalo: kakainin mo siya (+{n})", win: "Panalo: +{n}", loseEaten: "Talo: kakainin ka", lose: "Talo: -{n}",
+    level: "Level", lvlNormal: "Normal: piliin ang sagot", lvlHard: "Mahirap: i-type ang sagot", typeIn: "I-type sa {lang}", typeGo: "Go", tryAgain: "Hindi pa tama. Subukan ulit!",
     answerFirst: "Sumagot nang mauna.", getReady: "Humanda…", thinking: "Nag-iisip si {name}…",
     unlocked: "Tapos na ang Lesson {a}! Bukas na ang Lesson {b}", notQuite: "Hindi pa tama. Hinihintay ang kalaban mo…",
     youFirst: "Ikaw ang naunang sumagot!", oppFirst: "Naunang sumagot si {name}",
@@ -1495,7 +1517,7 @@ function applyUI(){
   });
 }
 
-let settings = {name:'You', speak:'en', learn:'es', streak:-1, muted:false};
+let settings = {name:'You', speak:'en', learn:'es', streak:-1, muted:false, hard:false};
 /* ----- daily streak: one game on a calendar day counts. Miss a day and it starts over. ----- */
 const STREAK_KEY = 'languageio-daily-streak';
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1573,8 +1595,42 @@ function makeQuestion(){
     used.add(t); opts.push(t);
   }
   shuffle(opts);
-  return {ci, prompt, answer, options: opts, correct: opts.indexOf(answer)};
+  const q = {ci, prompt, answer, options: opts, correct: opts.indexOf(answer), from: settings.learn, to: settings.speak, time: ROUND_TIME};
+  if (settings.hard) {
+    // Hard: see the meaning, type the word in the language you're learning. Korean learners type the meaning
+    // instead, since most phones don't have a Korean keyboard turned on.
+    q.typed = true;
+    if (settings.learn !== 'ko') { q.prompt = answer; q.answer = prompt; q.from = settings.speak; q.to = settings.learn; }
+    q.time = typeTime(q.answer);
+  }
+  return q;
 }
+// Typed answers ignore case, accents, punctuation and spaces, an English "to " before a verb, and allow small typos.
+function normWord(s, lang){
+  let n = String(s).normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (lang === 'en') n = n.replace(/^to /, '');
+  return n.replace(/ /g, '');
+}
+function editDist(a, b){
+  a = [...a]; b = [...b];
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function typedMatch(guess, answer, lang){
+  const g = normWord(guess, lang);
+  if (!g) return false;
+  return answer.split('/').some(alt => {
+    const a = normWord(alt, lang), len = [...a].length;
+    return g === a || editDist(g, a) <= (len >= 12 ? 2 : len >= 5 ? 1 : 0);
+  });
+}
+// time to type: room to read, open the keyboard and type each letter (bots slow down to match)
+function typeTime(ans){ return clamp(4.5 + 0.5*[...normWord(ans)].length, 8, 22); }
 function recordCorrect(ci){
   const before = learnedCount();
   progress.hits[ci] = (progress.hits[ci] || 0) + 1;
@@ -1804,12 +1860,15 @@ const joyEnd = e => { if (e.pointerType !== 'mouse' && e.pointerId === joy.id) j
 cv.addEventListener('pointerup', joyEnd);
 cv.addEventListener('pointercancel', joyEnd);
 addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;   // typing an answer (Hard level) or a name
   if (e.key >= '1' && e.key <= '4') answer(+e.key - 1);
   if (e.key === ' ' && state === 'play' && player && !player.duel && e.target === document.body) { e.preventDefault(); playerDash(); }
 });
 
 let W = 0, H = 0, DPR = 1;
-function resize(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+'px'; cv.style.height = H+'px'; }
+// sharpest the canvas may draw; lowered automatically if the phone can't keep up (see frame())
+let dprCap = 2;
+function resize(){ DPR = Math.min(dprCap, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+'px'; cv.style.height = H+'px'; }
 addEventListener('resize', resize); resize();
 
 /* ================= simulation ================= */
@@ -2055,10 +2114,12 @@ function startDuel(att, def){
   if (du.mine) { sfx.duel(); openDuelUI(du); }
 }
 function startRound(du){
-  const r = du.round = {t: 0, q: du.mine ? makeQuestion() : null, ans: {}, bot: {}, done: false, winner: null, why: ''};
+  const q = du.mine ? makeQuestion() : null, time = q ? q.time : ROUND_TIME;
+  const r = du.round = {t: 0, q, time, ans: {}, bot: {}, done: false, winner: null, why: ''};
+  const slow = q && q.typed ? time/ROUND_TIME*1.1 : 1;
   for (const side of ['att','def']) {
     const e = du[side]; if (e.isPlayer) continue;
-    r.bot[side] = {at: (1.2 + Math.random()*2.3)/e.bot.spd, ok: Math.random() < e.bot.acc, done: false};
+    r.bot[side] = {at: (1.2 + Math.random()*2.3)/e.bot.spd*slow, ok: Math.random() < e.bot.acc, done: false};
   }
   if (du.mine) renderRound(du);
 }
@@ -2074,8 +2135,8 @@ function duelStep(du, dt){
     const b = r.bot[side];
     if (b && !b.done && r.t >= b.at) { b.done = true; register(du, side, b.ok); if (r.done) return; }
   }
-  if (!r.done && r.t >= ROUND_TIME) roundOver(du, null, 'timeout');
-  if (du.mine && !r.done) $('dBar').style.transform = `scaleX(${clamp(1 - r.t/ROUND_TIME, 0, 1)})`;
+  if (!r.done && r.t >= r.time) roundOver(du, null, 'timeout');
+  if (du.mine && !r.done) $('dBar').style.transform = `scaleX(${clamp(1 - r.t/r.time, 0, 1)})`;
 }
 function register(du, side, ok){
   const r = du.round;
@@ -2154,7 +2215,8 @@ function bubblePush(dt){
 
 /* ================= fx ================= */
 function burst(x, y, r, c, n){
-  if (parts.length > 500) return;
+  if (parts.length > 300) return;
+  if (crowd) n = Math.ceil(n/2);
   for (let i=0; i<n; i++) {
     const a = Math.random()*Math.PI*2, sp = rand(80, 320);
     parts.push({x: x + Math.cos(a)*r*0.8, y: y + Math.sin(a)*r*0.8, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: rand(.4,.9), max: .9, c, s: rand(3, 8)});
@@ -2226,10 +2288,24 @@ function update(dt){
 }
 
 /* ================= render ================= */
+/* Canvas text goes through setFont(), which rounds sizes to whole pixels so only a few dozen font sizes ever exist.
+   On iPhones, drawing downloaded web-font text onto a canvas at ever-changing sizes can pile up memory until iOS
+   shuts the game's page down (WebKit bug 246074), so Apple devices draw canvas text in their own rounded system
+   font. Other browsers don't know ui-rounded / -apple-system and keep Baloo 2 / Inter. */
+const FONT_ROUND = 'ui-rounded, "Baloo 2", sans-serif', FONT_PLAIN = '-apple-system, "Inter", sans-serif';
+const fontStrs = new Map();
+function setFont(px, plain){
+  const s = Math.max(8, Math.min(160, Math.round(px))), key = plain ? -s : s;
+  let f = fontStrs.get(key);
+  if (!f) { f = `800 ${s}px ${plain ? FONT_PLAIN : FONT_ROUND}`; fontStrs.set(key, f); }
+  ctx.font = f;
+}
+// true while lots of blobs are on screen at once; other blobs are then drawn with less detail
+let crowd = false;
 function drawBlob(e){
-  const r = e.r;
-  if (e.streak >= 50) drawFlame(e);
-  const N = Math.max(22, Math.min(56, Math.round(r/2)));
+  const r = e.r, simple = crowd && !e.isPlayer;
+  if (e.streak >= 50 && !simple) drawFlame(e);
+  const N = simple ? 18 : Math.max(22, Math.min(56, Math.round(r/2)));
   ctx.beginPath();
   for (let i=0; i<=N; i++) {
     const a = i/N*Math.PI*2;
@@ -2238,9 +2314,13 @@ function drawBlob(e){
     i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
   }
   ctx.closePath();
-  const g = ctx.createRadialGradient(e.x - r*.35, e.y - r*.4, r*.1, e.x, e.y, r);
-  g.addColorStop(0, `hsl(${e.hue},85%,78%)`); g.addColorStop(.55, `hsl(${e.hue},75%,58%)`); g.addColorStop(1, `hsl(${e.hue},70%,40%)`);
-  ctx.fillStyle = g; ctx.fill();
+  if (simple) ctx.fillStyle = `hsl(${e.hue},75%,58%)`;
+  else {
+    const g = ctx.createRadialGradient(e.x - r*.35, e.y - r*.4, r*.1, e.x, e.y, r);
+    g.addColorStop(0, `hsl(${e.hue},85%,78%)`); g.addColorStop(.55, `hsl(${e.hue},75%,58%)`); g.addColorStop(1, `hsl(${e.hue},70%,40%)`);
+    ctx.fillStyle = g;
+  }
+  ctx.fill();
   ctx.lineWidth = Math.max(2, r*.07); ctx.strokeStyle = `hsl(${e.hue},65%,28%)`; ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.22)';
   ctx.beginPath(); ctx.ellipse(e.x - r*.35, e.y - r*.42, r*.26, r*.15, -0.6, 0, Math.PI*2); ctx.fill();
@@ -2264,17 +2344,17 @@ function drawBlob(e){
   if (e.crown) drawCrown(e);
   if (e.noLabel) return;
   const fs = Math.max(11, r*.36);
-  ctx.font = `800 ${fs}px "Baloo 2", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFont(fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = fs*.2; ctx.strokeStyle = 'rgba(10,12,30,.75)'; ctx.lineJoin = 'round';
   ctx.strokeText(e.name, e.x, e.y - fs*.15); ctx.fillStyle = '#fff'; ctx.fillText(e.name, e.x, e.y - fs*.15);
   // exact size on every blob
-  const ms = Math.max(10, fs*.62); ctx.font = `800 ${ms}px "Inter", sans-serif`;
+  const ms = Math.max(10, fs*.62); setFont(ms, true);
   ctx.lineWidth = ms*.25; ctx.strokeText(Math.round(e.mass), e.x, e.y + fs*.62);
   ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText(Math.round(e.mass), e.x, e.y + fs*.62);
   // streak name under the blob
   if (e.streak >= 10) {
     const ss = Math.max(10, 12/cam.z, r*.2);
-    ctx.font = `800 ${ss}px "Baloo 2", sans-serif`;
+    setFont(ss);
     const col = e.streak >= 500 ? '#e9a6ff' : e.streak >= 100 ? '#7dffb0' : e.streak >= 50 ? '#9fd0ff' : '#ffc94a';
     const flameExtra = e.streak >= 50 ? e.r*(e.streak >= 500 ? .75 : e.streak >= 100 ? .6 : .34) + 8 : 6;
     const y = e.y + r + flameExtra + ss*.8;
@@ -2290,7 +2370,7 @@ function drawStake(e){
   const g = eats ? t('eatThem', {n: Math.round(e.mass)}) : `+${gain}`;
   const l = dies ? t('eatYou') : `-${Math.round(loss)}`;
   const s = Math.max(12, 14/cam.z);
-  ctx.font = `800 ${s}px "Inter", sans-serif`;
+  setFont(s, true);
   const flameExtra = e.streak >= 50 ? e.r*(e.streak >= 500 ? .75 : e.streak >= 100 ? .6 : .34) + 8 : 4;
   const y = e.y - e.r - flameExtra - s*.9;
   const gw = ctx.measureText(g).width, lw = ctx.measureText(l).width, gap = s*.8, total = gw + gap + lw;
@@ -2359,9 +2439,13 @@ function drawBush(b){
 function drawBubble(du){
   const R = du.R*(1 + (reduceMotion ? 0 : Math.sin(T*6)*0.012));
   const col = '143,220,255';
-  const g = ctx.createRadialGradient(du.cx, du.cy, R*.55, du.cx, du.cy, R);
-  g.addColorStop(0, `rgba(${col},0.03)`); g.addColorStop(1, `rgba(${col},0.24)`);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(du.cx, du.cy, R, 0, Math.PI*2); ctx.fill();
+  if (crowd && !du.mine) ctx.fillStyle = `rgba(${col},0.1)`;
+  else {
+    const g = ctx.createRadialGradient(du.cx, du.cy, R*.55, du.cx, du.cy, R);
+    g.addColorStop(0, `rgba(${col},0.03)`); g.addColorStop(1, `rgba(${col},0.24)`);
+    ctx.fillStyle = g;
+  }
+  ctx.beginPath(); ctx.arc(du.cx, du.cy, R, 0, Math.PI*2); ctx.fill();
   ctx.lineWidth = Math.max(3, R*.025); ctx.strokeStyle = `rgba(${col},.9)`; ctx.stroke();
   ctx.lineWidth = Math.max(2, R*.015); ctx.strokeStyle = 'rgba(255,255,255,.4)';
   ctx.beginPath(); ctx.arc(du.cx, du.cy, R*.9, T*1.5, T*1.5 + .9); ctx.stroke();
@@ -2395,13 +2479,14 @@ function render(){
   }
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '800 16px "Baloo 2", sans-serif';
+  setFont(16);
   for (const p of pellets) { if (p.m !== 1 || !inView(p.x, p.y, 12)) continue; ctx.fillStyle = p.c; ctx.fillText(p.ch, p.x, p.y); }
   for (const p of pellets) {
     if (p.m === 1 || !inView(p.x, p.y, 30)) continue;
-    const s = 16 + Math.sqrt(p.m)*4; ctx.font = `800 ${s}px "Baloo 2", sans-serif`; ctx.fillStyle = p.c; ctx.fillText(p.ch, p.x, p.y);
+    const s = 16 + Math.sqrt(p.m)*4; setFont(s); ctx.fillStyle = p.c; ctx.fillText(p.ch, p.x, p.y);
   }
   const vis = ents.filter(e => inView(e.x, e.y, e.r*2 + 30)).sort((a, b) => a.mass - b.mass);
+  crowd = vis.length > 14 || duels.length > 6;
   ctx.save(); ctx.globalAlpha = .7; for (const e of vis) if (e.hidden && !e.isPlayer) drawBlob(e); ctx.restore();
   for (const b of bushes) if (inView(b.x, b.y, b.r*1.3)) drawBush(b);
   // where a smashed bush will grow back, with a countdown
@@ -2409,23 +2494,28 @@ function render(){
     if (!inView(g.x, g.y, BUSH_R*1.3)) continue;
     ctx.save(); ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(210,92,182,.35)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(g.x, g.y, BUSH_R*.8, 0, Math.PI*2); ctx.stroke(); ctx.restore();
-    ctx.font = `800 ${Math.max(14, 13/cam.z)}px "Baloo 2", sans-serif`; ctx.fillStyle = 'rgba(210,92,182,.6)';
+    setFont(Math.max(14, 13/cam.z)); ctx.fillStyle = 'rgba(210,92,182,.6)';
     ctx.fillText(`${Math.ceil(g.t - T)}s`, g.x, g.y);
   }
   for (const e of vis) if (!e.hidden) drawBlob(e);
   if (player && !player.dead && player.hidden) { ctx.save(); ctx.globalAlpha = .55; drawBlob(player); ctx.restore(); }
   for (const du of duels) if (inView(du.cx, du.cy, du.R + 40)) drawBubble(du);
   if (state === 'play' && player && !player.dead && !player.duel) {
+    // stakes over the closest few blobs only, so a crowd doesn't turn into a wall of numbers
+    const close = [];
     for (const e of vis) {
       if (e === player || e.duel || e.hidden) continue;
-      if (Math.hypot(e.x - player.x, e.y - player.y) - e.r - player.r < 420) drawStake(e);
+      const gap = Math.hypot(e.x - player.x, e.y - player.y) - e.r - player.r;
+      if (gap < 420) close.push([gap, e]);
     }
+    close.sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < Math.min(6, close.length); i++) drawStake(close[i][1]);
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const p of parts) { ctx.globalAlpha = clamp(p.life/p.max, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill(); }
   ctx.restore();
   for (const f of floats) {
-    ctx.globalAlpha = clamp(f.life, 0, 1); ctx.font = `800 ${20/z}px "Baloo 2", sans-serif`;
+    ctx.globalAlpha = clamp(f.life, 0, 1); setFont(20/z);
     ctx.lineWidth = 4/z; ctx.strokeStyle = 'rgba(10,12,30,.8)'; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.c; ctx.fillText(f.text, f.x, f.y);
   }
   ctx.globalAlpha = 1;
@@ -2456,9 +2546,19 @@ function openDuelUI(du){
   const loseTxt = player.mass - loss < MIN_MASS ? t('loseEaten') : t('lose', {n: Math.round(loss)});
   $('dTitle').textContent = title;
   $('dGoal').innerHTML = `${esc(t('answerFirst'))} <b style="color:var(--good)">${esc(winTxt)}</b> · <b style="color:var(--bad)">${esc(loseTxt)}</b>`;
-  $('dLang').textContent = `${CODES[settings.learn]} → ${CODES[settings.speak]}`;
+  const flip = settings.hard && settings.learn !== 'ko';
+  $('dLang').textContent = flip ? `${CODES[settings.speak]} → ${CODES[settings.learn]}` : `${CODES[settings.learn]} → ${CODES[settings.speak]}`;
   $('dPrompt').textContent = '…';
   optBtns.forEach(b => { b.disabled = true; b.className = ''; b.querySelector('span').textContent = ''; });
+  $('dOpts').hidden = settings.hard; dType.hidden = !settings.hard;
+  if (settings.hard) {
+    // open the keyboard during "Get ready", so it's up before the word shows
+    dInput.value = ''; dInput.className = ''; dInput.readOnly = false;
+    const lang = langName(flip ? settings.learn : settings.speak);
+    dInput.placeholder = t('typeIn', {lang: UI === 'es' || UI === 'fr' ? lang.toLowerCase() : lang});
+    $('dGo').textContent = t('typeGo');
+    try { dInput.focus({preventScroll: true}); } catch (e) {}
+  }
   $('dBar').style.transform = 'scaleX(1)';
   renderPips(du); setStatus(t('getReady'), '');
   el.hidden = false;
@@ -2467,7 +2567,11 @@ function renderPips(){ $('dPips').innerHTML = ''; }
 function renderRound(du){
   const q = du.round.q;
   $('dPrompt').textContent = q.prompt;
-  optBtns.forEach((b, i) => { b.disabled = false; b.className = ''; b.querySelector('span').textContent = q.options[i]; });
+  $('dLang').textContent = `${CODES[q.from]} → ${CODES[q.to]}`;
+  if (q.typed) {
+    dInput.value = ''; dInput.className = ''; dInput.readOnly = false;
+    if (document.activeElement !== dInput) try { dInput.focus({preventScroll: true}); } catch (e) {}
+  } else optBtns.forEach((b, i) => { b.disabled = false; b.className = ''; b.querySelector('span').textContent = q.options[i]; });
   const opp = du[du.mine === 'att' ? 'def' : 'att'];
   setStatus(t('thinking', {name: opp.name}), '');
   renderPips(du);
@@ -2479,18 +2583,40 @@ function answer(i){
   const ok = i === du.round.q.correct;
   optBtns[i].classList.add(ok ? 'right' : 'wrong');
   optBtns.forEach(b => b.disabled = true);
-  if (ok) {
-    stats.words++; sfx.right();
-    const res = recordCorrect(du.round.q.ci);
-    if (res.unlocked) pendingLesson = t('unlocked', {a: progress.lesson, b: progress.lesson + 1});
-    updateLessonPill();
-  } else { sfx.wrong(); setStatus(t('notQuite'), 'bad'); }
+  if (ok) gotItRight(du);
+  else { sfx.wrong(); setStatus(t('notQuite'), 'bad'); }
   register(du, du.mine, ok);
+}
+function gotItRight(du){
+  stats.words++; sfx.right();
+  const res = recordCorrect(du.round.q.ci);
+  if (res.unlocked) pendingLesson = t('unlocked', {a: progress.lesson, b: progress.lesson + 1});
+  updateLessonPill();
+}
+// Hard level: a wrong guess just shakes, and you can keep trying until time runs out.
+const dType = $('dType'), dInput = $('dInput');
+dType.addEventListener('submit', e => { e.preventDefault(); typeAnswer(); });
+function typeAnswer(){
+  const du = player && player.duel;
+  if (!du || !du.round || du.round.done || du.pause > 0 || state !== 'play' || !du.round.q || !du.round.q.typed) return;
+  if (du.mine in du.round.ans) return;
+  const q = du.round.q;
+  if (!normWord(dInput.value)) return;
+  if (!typedMatch(dInput.value, q.answer, q.to)) {
+    dInput.classList.remove('wrong'); void dInput.offsetWidth; dInput.classList.add('wrong');
+    sfx.wrong(); setStatus(t('tryAgain'), 'bad');
+    try { dInput.select(); } catch (e) {}
+    return;
+  }
+  dInput.className = 'right'; dInput.value = q.answer; dInput.readOnly = true;
+  gotItRight(du);
+  register(du, du.mine, true);
 }
 function showRoundResult(du){
   const r = du.round, q = r.q, me = du.mine, opp = du[me === 'att' ? 'def' : 'att'];
   optBtns.forEach(b => b.disabled = true);
   optBtns[q.correct].classList.add('right');
+  if (q.typed) dInput.readOnly = true;
   renderPips(du);
   let msg, cls;
   if (r.why === 'first') { const good = r.winner === me; cls = good ? 'good' : 'bad'; msg = good ? t('youFirst') : t('oppFirst', {name: opp.name}); if (!good && !(me in r.ans)) sfx.wrong(); }
@@ -2498,7 +2624,16 @@ function showRoundResult(du){
   setStatus(`${msg}  ·  ${q.prompt} = ${q.answer}`, cls);
 }
 function setStatus(t, cls){ const s = $('dStatus'); s.textContent = t; s.className = 'd-status ' + (cls || ''); }
-function closeDuelUI(){ $('duel').hidden = true; }
+function closeDuelUI(){ $('duel').hidden = true; if (document.activeElement === dInput) dInput.blur(); }
+// keep the duel card above the on-screen keyboard
+if (window.visualViewport) {
+  const kb = () => {
+    const v = visualViewport, h = Math.max(0, innerHeight - v.height - v.offsetTop);
+    document.documentElement.style.setProperty('--kb', (h > 60 ? Math.round(h) : 0) + 'px');
+    if (h > 60 && scrollY) scrollTo(0, 0);
+  };
+  visualViewport.addEventListener('resize', kb); visualViewport.addEventListener('scroll', kb);
+}
 let bannerTimer = 0, pendingLesson = '';
 function updateLessonPill(){
   $('hudLesson').innerHTML = `<span class="k">${esc(t('lessonN', {n: progress.lesson + 1}))}</span>${learnedCount()}/${lessonIdx(progress.lesson).length}`;
@@ -2536,7 +2671,7 @@ for (const k of Object.keys(LANGS)) {
   $('speakIn').insertAdjacentHTML('beforeend', `<option value="${k}">${NATIVE_NAMES[k]}</option>`);
   $('learnIn').insertAdjacentHTML('beforeend', `<option value="${k}">${NATIVE_NAMES[k]}</option>`);
 }
-$('nameIn').value = settings.name; $('speakIn').value = settings.speak; $('learnIn').value = settings.learn; $('streakIn').value = String(settings.streak);
+$('levelIn').value = settings.hard ? 'hard' : 'normal'; $('nameIn').value = settings.name; $('speakIn').value = settings.speak; $('learnIn').value = settings.learn; $('streakIn').value = String(settings.streak);
 UI = settings.speak;
 applyUI();
 function refreshStart(e){
@@ -2671,7 +2806,7 @@ function startGame(){
   const learn = $('learnIn').value, speak = $('speakIn').value;
   if (learn === speak) { refreshStart(); return; }
   settings.name = ($('nameIn').value || 'You').trim().slice(0, 14) || 'You';
-  settings.speak = speak; settings.learn = learn; settings.streak = -1;
+  settings.speak = speak; settings.learn = learn; settings.streak = -1; settings.hard = $('levelIn').value === 'hard';
   saveSettings(); loadProgress(); lastQ = -1; updateLessonPill();
   initAudio();
   if (adPending) return;
@@ -2788,7 +2923,21 @@ function makeIcon(){
 }
 if (location.hash === '#make-icon') document.fonts.ready.then(() => setTimeout(() => makeIcon().then(r => { window.__iconDone = r; }), 300));
 let last = performance.now();
-function frame(t){ const dt = Math.min(0.05, (t - last)/1000); last = t; update(dt); render(); requestAnimationFrame(frame); }
+// If frames stay slow (under ~30 per second) for a while, draw at a lower resolution. Big crowds on a phone
+// can otherwise use so much graphics memory that iOS shuts the game's web view down.
+let slowT = 0;
+function frame(t){
+  const raw = (t - last)/1000, dt = Math.min(0.05, raw); last = t;
+  if (raw > 0.034 && raw < 0.5) slowT += raw; else slowT = Math.max(0, slowT - raw*0.5);
+  if (slowT > 1.5 && dprCap > 1) { dprCap = Math.max(1, Math.min(dprCap, devicePixelRatio || 1) - 0.5); resize(); slowT = 0; }
+  // The next frame is booked first and each half is guarded, so one unexpected error can't freeze the game.
+  requestAnimationFrame(frame);
+  try { update(dt); } catch (e) { console.error(e); }
+  try { render(); } catch (e) { console.error(e); }
+}
+// The phone app calls this when iOS warns that memory is low: draw at the lowest resolution and drop effects,
+// which hands graphics memory back before iOS would have to shut the game's page down.
+window.__languageioLowMemory = () => { dprCap = 1; resize(); parts = []; floats = []; };
 requestAnimationFrame(frame);
 })();
 </script>
