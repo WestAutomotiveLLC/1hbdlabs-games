@@ -181,7 +181,7 @@ var T = {
     introAny: "Most people are a mix of these 5. Take the 30-second quiz to find yours, and why your new language hasn't stuck yet.",
     learnQ: 'First: which language do you want to learn?',
     langNames: { es: 'Spanish', en: 'English', tl: 'Tagalog', fr: 'French', ko: 'Korean' },
-    start: 'Find out which one I am',
+    start: 'Start Quiz',
     family: null,
     level: 'Be honest: what happens when someone actually speaks {L} to you?',
     levels: [
@@ -289,7 +289,7 @@ var T = {
     introAny: 'La mayoría es una mezcla de estos 5. Haz el quiz de 30 segundos y descubre el tuyo, y por qué el idioma que estudias no se te ha quedado.',
     learnQ: 'Primero: ¿qué idioma quieres aprender?',
     langNames: { es: 'español', en: 'inglés', tl: 'tagalo', fr: 'francés', ko: 'coreano' },
-    start: 'Descubrir cuál soy',
+    start: 'Empezar el quiz',
     family: '¿A quién quieres entender sin pedirle que te repita?',
     families: ['A mis hijos o nietos, que me contestan en inglés.', 'A mi familia en Estados Unidos.', 'A la familia de mi pareja.', 'A la gente del trabajo.'],
     level: 'Sé sincero: ¿qué pasa cuando alguien te habla en {L}?',
@@ -398,7 +398,7 @@ var T = {
     introAny: 'Karamihan ay halo ng 5 na ito. Sagutin ang 30-segundong quiz para malaman kung alin ka, at kung bakit hindi pa tumatatak ang bagong wika mo.',
     learnQ: 'Una: anong wika ang gusto mong matutunan?',
     langNames: { es: 'Spanish', en: 'English', tl: 'Tagalog', fr: 'French', ko: 'Korean' },
-    start: 'Alamin kung alin ako',
+    start: 'Simulan ang quiz',
     family: 'Sino ang gusto mong maintindihan nang hindi na pinapaulit?',
     families: ['Ang mga anak o apo ko, na sumasagot sa English.', 'Ang pamilya ko sa abroad.', 'Ang pamilya ng partner ko.', 'Ang mga customer o boss ko.'],
     level: "Aminin mo: ano ang nangyayari kapag may kumausap sa'yo sa {L}?",
@@ -595,16 +595,9 @@ function renderIntro() {
   screen.replaceChildren(
     el('p', { class: 'eyebrow', text: t.eyebrow }),
     el('h1', { text: state.learn ? L(t.title) : t.titleAny }),
-    el('p', { class: 'lede', text: state.learn ? L(t.intro) : t.introAny }),
-    startBtn(),
-    typeList(null),
-    startBtn()
+    // The learner types stay hidden until the result screen.
+    el('p', {}, [el('button', { class: 'cta', type: 'button', text: t.start, onclick: function () { track('quiz_start'); next(); } })])
   );
-  // The start button sits above the five types so nobody has to scroll to
-  // find it, with a second one at the bottom for people who read them all.
-  function startBtn() {
-    return el('p', {}, [el('button', { class: 'cta', type: 'button', text: t.start, onclick: function () { track('quiz_start'); next(); } })]);
-  }
 }
 
 function next() {
