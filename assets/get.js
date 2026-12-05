@@ -12,8 +12,15 @@
   var isAndroid = /Android/i.test(ua);
 
   var source = new URLSearchParams(location.search).get('s');
+  if (!source || !/^[\w-]{1,40}$/.test(source)) source = 'get_direct';
+  // App Store campaign link: pt = 1HBD Labs' provider token, ct = the source.
+  // App Store Connect > Analytics > Acquisition > Campaigns shows installs per ct.
+  if (/apps\.apple\.com/.test(ios)) {
+    ios += (ios.indexOf('?') < 0 ? '?' : '&') + 'pt=129249848&ct=' + source + '&mt=8';
+    document.querySelector('[data-store="ios"]').href = ios;
+  }
   // Only Google Play takes the referrer; an Android link to a browser game doesn't.
-  if (source && /^[\w-]{1,40}$/.test(source) && /play\.google\.com/.test(android)) {
+  if (/play\.google\.com/.test(android)) {
     android += '&referrer=' + encodeURIComponent('utm_source=' + source + '&utm_medium=social');
     document.querySelector('[data-store="android"]').href = android;
   }
