@@ -186,6 +186,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .d-type input.right{border-color:var(--good);background:rgba(70,224,154,.18)}
 .d-type input.wrong{border-color:var(--bad);animation:shake .3s}
 .d-type button{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--bubble);color:#06202c;font:800 16px var(--body);cursor:pointer}
+/* ---------- rooms: play with friends ---------- */
+#friendsBtn{width:100%}
+#roomPick,#roomLobby{display:grid;gap:12px}
+#room [hidden]{display:none !important}
+.room-code{font:800 48px var(--display);letter-spacing:.18em;text-align:center;color:var(--gold);line-height:1}
+.room-code-in{text-transform:uppercase;letter-spacing:.3em;text-align:center;font:800 26px var(--display) !important}
+.room-list{display:grid;gap:6px;max-height:230px;overflow:auto}
+.room-list div{display:flex;align-items:center;gap:8px;background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;min-width:0}
+.room-list i{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.room-list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-list small{margin-left:auto;color:var(--muted);font-weight:500;flex-shrink:0}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 @media (max-width:560px){
@@ -260,6 +271,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <button class="btn-ghost" id="practiceBtn" type="button" data-i18n="practiceBtn">Practice words</button>
       <button class="btn-primary" id="playBtn" type="button" data-i18n="playBtn">Play survival</button>
     </div>
+    <button class="btn-ghost" id="friendsBtn" type="button" data-i18n="playFriends" hidden>👥 Play with friends</button>
     <details class="rules">
       <summary data-i18n="howTo">How to play</summary>
       <ul class="how">
@@ -328,6 +340,34 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </div>
 
 <div class="screen" id="adWait" hidden><div class="card" style="text-align:center;max-width:260px"><p class="tag" data-i18n="adLoading">Loading a quick ad…</p></div></div>
+
+<div class="screen" id="room" hidden>
+  <div class="card">
+    <div class="p-head">
+      <h2 class="p-title" data-i18n="friendsTitle">Play with friends</h2>
+      <button class="btn-ghost p-close" id="roomClose" type="button" data-i18n="back">Back</button>
+    </div>
+    <div id="roomPick">
+      <p class="tag" data-i18n="friendsIntro">Make a room and share its code, or type a friend's code to join. Bots fill the empty spots.</p>
+      <button class="btn-primary" id="roomCreate" type="button" data-i18n="createRoom">Create a room</button>
+      <div class="field"><label for="roomCodeIn" data-i18n="roomCode">Room code</label>
+        <input id="roomCodeIn" class="room-code-in" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
+      <button class="btn-ghost" id="roomJoin" type="button" data-i18n="joinRoom">Join room</button>
+    </div>
+    <div id="roomLobby" hidden>
+      <div class="room-code" id="roomCodeShow"></div>
+      <p class="note" id="roomHint"></p>
+      <p class="note" data-i18n="playersIn">Players in the room</p>
+      <div class="room-list" id="roomList"></div>
+      <p class="note" data-i18n="botsFill">Real players have 👤 by their name. Bots fill the empty spots.</p>
+      <button class="btn-primary" id="roomStart" type="button" data-i18n="startMatch">Start the match</button>
+      <p class="tag" id="roomWait"></p>
+      <button class="btn-ghost" id="roomLeave" type="button" data-i18n="leaveRoom">Leave room</button>
+    </div>
+    <p class="tag" id="roomNote" hidden></p>
+    <p class="err" id="roomErr" hidden></p>
+  </div>
+</div>
 
 <div class="screen" id="over" hidden>
   <div class="card">
@@ -1302,6 +1342,7 @@ const I18N = {
     youAttacked: "You attacked {name}", attackedYou: "{name} attacked you",
     winEat: "Win: you eat them (+{n})", win: "Win: +{n}", loseEaten: "Lose: you get eaten", lose: "Lose: -{n}",
     level: "Level", lvlNormal: "Normal: pick the answer", lvlHard: "Hard: type the answer", typeIn: "Type it in {lang}", typeGo: "Go", tryAgain: "Not quite. Try again!",
+    playFriends: "👥 Play with friends", friendsTitle: "Play with friends", friendsIntro: "Make a room and share its code, or type a friend's code to join. Bots fill the empty spots.", createRoom: "Create a room", roomCode: "Room code", joinRoom: "Join room", roomHint: "Share this code. Friends tap Play with friends and type it in.", playersIn: "Players in the room", botsFill: "Real players have 👤 by their name. Bots fill the empty spots.", startMatch: "Start the match", waitingHost: "Waiting for the host to start…", matchOn: "A match is on. You'll play in the next one.", leaveRoom: "Leave room", backToRoom: "Back to room", roomNotFound: "No room with that code. Check it and try again.", hostLeft: "The host left, so the room closed.", connecting: "Connecting…", netError: "Couldn't connect. Check your internet and try again.", hostTag: "host", youTag: "you", roundWinner: "{name} won the round!",
     answerFirst: "Answer first.", getReady: "Get ready…", thinking: "{name} is thinking…",
     unlocked: "Lesson {a} complete! Lesson {b} unlocked", notQuite: "Not quite. Waiting on your opponent…",
     youFirst: "You answered first!", oppFirst: "{name} answered first",
@@ -1346,6 +1387,7 @@ const I18N = {
     youAttacked: "Atacaste a {name}", attackedYou: "{name} te atacó",
     winEat: "Ganas: te lo comes (+{n})", win: "Ganas: +{n}", loseEaten: "Pierdes: te comen", lose: "Pierdes: -{n}",
     level: "Nivel", lvlNormal: "Normal: elige la respuesta", lvlHard: "Difícil: escribe la respuesta", typeIn: "Escríbelo en {lang}", typeGo: "Ir", tryAgain: "Casi. ¡Inténtalo otra vez!",
+    playFriends: "👥 Jugar con amigos", friendsTitle: "Jugar con amigos", friendsIntro: "Crea una sala y comparte su código, o escribe el código de un amigo para unirte. Los bots llenan los lugares vacíos.", createRoom: "Crear una sala", roomCode: "Código de la sala", joinRoom: "Unirse", roomHint: "Comparte este código. Tus amigos tocan Jugar con amigos y lo escriben.", playersIn: "Jugadores en la sala", botsFill: "Los jugadores reales tienen 👤 junto a su nombre. Los bots llenan los lugares vacíos.", startMatch: "Empezar la partida", waitingHost: "Esperando a que el anfitrión empiece…", matchOn: "Hay una partida en curso. Jugarás en la siguiente.", leaveRoom: "Salir de la sala", backToRoom: "Volver a la sala", roomNotFound: "No hay ninguna sala con ese código. Revísalo e inténtalo otra vez.", hostLeft: "El anfitrión se fue y la sala se cerró.", connecting: "Conectando…", netError: "No se pudo conectar. Revisa tu internet e inténtalo otra vez.", hostTag: "anfitrión", youTag: "tú", roundWinner: "¡{name} ganó la ronda!",
     answerFirst: "Responde primero.", getReady: "Prepárate…", thinking: "{name} está pensando…",
     unlocked: "¡Lección {a} completada! Lección {b} desbloqueada", notQuite: "Casi. Esperando a tu rival…",
     youFirst: "¡Respondiste primero!", oppFirst: "{name} respondió primero",
@@ -1390,6 +1432,7 @@ const I18N = {
     youAttacked: "Tu as attaqué {name}", attackedYou: "{name} t'a attaqué",
     winEat: "Victoire : tu le manges (+{n})", win: "Victoire : +{n}", loseEaten: "Défaite : tu es mangé", lose: "Défaite : -{n}",
     level: "Niveau", lvlNormal: "Normal : choisis la réponse", lvlHard: "Difficile : écris la réponse", typeIn: "Écris-le en {lang}", typeGo: "OK", tryAgain: "Pas tout à fait. Réessaie !",
+    playFriends: "👥 Jouer avec des amis", friendsTitle: "Jouer avec des amis", friendsIntro: "Crée une salle et partage son code, ou tape le code d'un ami pour la rejoindre. Des bots remplissent les places vides.", createRoom: "Créer une salle", roomCode: "Code de la salle", joinRoom: "Rejoindre", roomHint: "Partage ce code. Tes amis touchent Jouer avec des amis et le tapent.", playersIn: "Joueurs dans la salle", botsFill: "Les vrais joueurs ont 👤 à côté de leur nom. Des bots remplissent les places vides.", startMatch: "Lancer la partie", waitingHost: "On attend que l'hôte lance la partie…", matchOn: "Une partie est en cours. Tu joueras à la suivante.", leaveRoom: "Quitter la salle", backToRoom: "Retour à la salle", roomNotFound: "Aucune salle avec ce code. Vérifie-le et réessaie.", hostLeft: "L'hôte est parti, la salle est fermée.", connecting: "Connexion…", netError: "Connexion impossible. Vérifie ton internet et réessaie.", hostTag: "hôte", youTag: "toi", roundWinner: "{name} a gagné la manche !",
     answerFirst: "Réponds en premier.", getReady: "Prépare-toi…", thinking: "{name} réfléchit…",
     unlocked: "Leçon {a} terminée ! Leçon {b} débloquée", notQuite: "Pas tout à fait. On attend ton adversaire…",
     youFirst: "Tu as répondu en premier !", oppFirst: "{name} a répondu en premier",
@@ -1434,6 +1477,7 @@ const I18N = {
     youAttacked: "{name}을(를) 공격했어요", attackedYou: "{name}이(가) 공격했어요",
     winEat: "이기면: 잡아먹기 (+{n})", win: "이기면: +{n}", loseEaten: "지면: 먹혀요", lose: "지면: -{n}",
     level: "난이도", lvlNormal: "보통: 답 고르기", lvlHard: "어려움: 답 입력하기", typeIn: "{lang}로 입력하세요", typeGo: "확인", tryAgain: "아쉬워요. 다시 해 보세요!",
+    playFriends: "👥 친구와 하기", friendsTitle: "친구와 하기", friendsIntro: "방을 만들고 코드를 공유하거나, 친구의 코드를 입력해 들어가세요. 빈자리는 봇이 채워요.", createRoom: "방 만들기", roomCode: "방 코드", joinRoom: "들어가기", roomHint: "이 코드를 공유하세요. 친구가 '친구와 하기'를 누르고 입력하면 돼요.", playersIn: "방에 있는 플레이어", botsFill: "실제 플레이어는 이름 옆에 👤가 있어요. 빈자리는 봇이 채워요.", startMatch: "게임 시작", waitingHost: "방장이 시작하기를 기다리는 중…", matchOn: "게임이 진행 중이에요. 다음 판에 참여해요.", leaveRoom: "방 나가기", backToRoom: "방으로 돌아가기", roomNotFound: "그 코드의 방이 없어요. 확인하고 다시 해 보세요.", hostLeft: "방장이 나가서 방이 닫혔어요.", connecting: "연결 중…", netError: "연결할 수 없어요. 인터넷을 확인하고 다시 해 보세요.", hostTag: "방장", youTag: "나", roundWinner: "{name}님이 이번 판에서 이겼어요!",
     answerFirst: "먼저 맞히세요.", getReady: "준비하세요…", thinking: "{name}이(가) 생각 중…",
     unlocked: "레슨 {a} 완료! 레슨 {b} 열림", notQuite: "아쉬워요. 상대를 기다리는 중…",
     youFirst: "먼저 맞혔어요!", oppFirst: "{name}이(가) 먼저 맞혔어요",
@@ -1478,6 +1522,7 @@ const I18N = {
     youAttacked: "Inatake mo si {name}", attackedYou: "Inatake ka ni {name}",
     winEat: "Panalo: kakainin mo siya (+{n})", win: "Panalo: +{n}", loseEaten: "Talo: kakainin ka", lose: "Talo: -{n}",
     level: "Level", lvlNormal: "Normal: piliin ang sagot", lvlHard: "Mahirap: i-type ang sagot", typeIn: "I-type sa {lang}", typeGo: "Go", tryAgain: "Hindi pa tama. Subukan ulit!",
+    playFriends: "👥 Maglaro kasama ang mga kaibigan", friendsTitle: "Maglaro kasama ang mga kaibigan", friendsIntro: "Gumawa ng room at ibahagi ang code nito, o i-type ang code ng kaibigan para sumali. Pupunuin ng mga bot ang mga bakanteng puwesto.", createRoom: "Gumawa ng room", roomCode: "Code ng room", joinRoom: "Sumali", roomHint: "Ibahagi ang code na ito. I-tap ng mga kaibigan mo ang Maglaro kasama ang mga kaibigan at i-type ito.", playersIn: "Mga manlalaro sa room", botsFill: "May 👤 sa tabi ng pangalan ng mga totoong manlalaro. Pupunuin ng mga bot ang mga bakanteng puwesto.", startMatch: "Simulan ang laban", waitingHost: "Hinihintay ang host na magsimula…", matchOn: "May laban pang nagaganap. Sasali ka sa susunod.", leaveRoom: "Umalis sa room", backToRoom: "Bumalik sa room", roomNotFound: "Walang room na may ganyang code. Tingnan ito at subukan ulit.", hostLeft: "Umalis ang host kaya nagsara ang room.", connecting: "Kumokonekta…", netError: "Hindi makakonekta. Tingnan ang internet mo at subukan ulit.", hostTag: "host", youTag: "ikaw", roundWinner: "Nanalo si {name} sa round!",
     answerFirst: "Sumagot nang mauna.", getReady: "Humanda…", thinking: "Nag-iisip si {name}…",
     unlocked: "Tapos na ang Lesson {a}! Bukas na ang Lesson {b}", notQuite: "Hindi pa tama. Hinihintay ang kalaban mo…",
     youFirst: "Ikaw ang naunang sumagot!", oppFirst: "Naunang sumagot si {name}",
@@ -1732,7 +1777,7 @@ const WORLD = 4200, MIN_MASS = 12, BOT_COUNT = 26, PELLETS = 900, BUSH_R = 52, R
 const radius = m => Math.sqrt(m) * 4.2;
 const NAMES = ['Luna','Mateo','Sofi','Bao','Kai','Nube','Pip','Rosa','Tito','Mika','Gus','Lola','Dani','Yuki','Omar','Inés','Remy','Paz','Teo','Coco','Nico','Vale','Sam','Juno','Ziggy','Bea','Fer','Min','Hana','Leo','Ari','Tomi',
   'Joon','Amara','Lucas','Chloé','Diego','Mei','Rafa','Zoe','Tala','Ikaika','Noor','Elio','Sora','Ana','Jae','Mila','Bruno','Lila','Oti','Pau','Rin','Kiko','Malia','Dex','Iris','Tavo','Nia','Ezra'];
-let ents = [], pellets = [], bushes = [], duels = [], parts = [], floats = [], regrow = [];
+let ents = [], pellets = [], bushes = [], duels = [], parts = [], floats = [], regrow = [], pelletSeq = 1, duelSeq = 0;
 let player = null, state = 'menu', T = 0, nextId = 1, respawnT = 0, bossT = 0;
 let stats = null, lastPlayerPos = {x: WORLD/2, y: WORLD/2};
 /* ----- arena: each round, a glowing ring shrinks in stages. Anyone outside it shrinks too.
@@ -1804,8 +1849,10 @@ function mkPellet(x, y, m=1){
   const L = LETTERS[settings.learn] || LETTERS.es;
   const h = Math.floor(rand(0,360));
   const at = (x == null && arena) ? randInRing() : null;
-  return {x: x ?? (at ? at.x : rand(30, WORLD-30)), y: y ?? (at ? at.y : rand(30, WORLD-30)), vx: 0, vy: 0, m,
-    ch: L[Math.floor(Math.random()*L.length)], c: `hsl(${h},90%,70%)`, noEat: 0, noEatT: 0};
+  const p = {id: pelletSeq++, x: x ?? (at ? at.x : rand(30, WORLD-30)), y: y ?? (at ? at.y : rand(30, WORLD-30)), vx: 0, vy: 0, m,
+    ch: L[Math.floor(Math.random()*L.length)], h, c: `hsl(${h},90%,70%)`, noEat: 0, noEatT: 0};
+  if (netHosting()) netQ.pa.push(p);
+  return p;
 }
 function buildWorld(isArena = false){
   arena = isArena; resetRing();
@@ -1826,13 +1873,18 @@ function buildWorld(isArena = false){
     ents.push(makeBoss());
   }
 }
-function spawnPlayer(){
-  player = mkEnt({isPlayer: true, mass: 24, name: settings.name || 'You', hue: 42, streak: effStreak(), immune: 3, crown: lastRoundWon});
+// a real player's blob (yours, or a friend's in a room), started away from big blobs
+function spawnHuman(o){
+  const h = mkEnt(Object.assign({human: true, mass: 24, immune: 3}, o));
   for (let k=0; k<60; k++) {
     const x = rand(300, WORLD-300), y = rand(300, WORLD-300);
-    if (ents.every(e => e.mass < 60 || Math.hypot(e.x-x, e.y-y) > 650)) { player.x = x; player.y = y; break; }
+    if (ents.every(e => e.mass < 60 || Math.hypot(e.x-x, e.y-y) > 650)) { h.x = x; h.y = y; break; }
   }
-  ents.push(player);
+  ents.push(h);
+  return h;
+}
+function spawnPlayer(){
+  player = spawnHuman({isPlayer: true, name: room.on ? safeName(settings.name || 'You') : (settings.name || 'You'), hue: 42, streak: effStreak(), crown: lastRoundWon});
   stats = {words: 0, duels: 0, peak: 24, start: T, field: aliveCount()};
 }
 
@@ -1859,6 +1911,12 @@ cv.addEventListener('pointermove', e => {
 const joyEnd = e => { if (e.pointerType !== 'mouse' && e.pointerId === joy.id) joy.on = false; };
 cv.addEventListener('pointerup', joyEnd);
 cv.addEventListener('pointercancel', joyEnd);
+// where you're steering: thumb stick on touch, toward the pointer with a mouse
+function localInput(e){
+  if (joy.used) return {dx: joy.dx, dy: joy.dy, thr: joy.thr};
+  const mx = mouse.x - W/2, my = mouse.y - H/2, d = Math.hypot(mx, my);
+  return {dx: d > 1 ? mx/d : 0, dy: d > 1 ? my/d : 0, thr: mouse.active ? clamp((d - 4)/(e.r*cam.z + 60), 0, 1) : 0};
+}
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;   // typing an answer (Hard level) or a name
   if (e.key >= '1' && e.key <= '4') answer(+e.key - 1);
@@ -1890,7 +1948,7 @@ function playerDash(){
   if (joy.used) { dx = joy.dx; dy = joy.dy; }
   else { dx = mouse.x - W/2; dy = mouse.y - H/2; }
   if (Math.hypot(dx, dy) < 0.01) { dx = player.vx; dy = player.vy; }
-  tryDash(player, dx, dy);
+  if (tryDash(player, dx, dy) && room.on && !room.host) netSend({t: 'dash', dx: +dx.toFixed(3), dy: +dy.toFixed(3)});
 }
 
 function botThink(e, dt){
@@ -1918,11 +1976,11 @@ function botThink(e, dt){
     const free = !o.duel && !o.hidden && o.immune <= 0;
     // bold, accurate bots will poke a bigger blob to steal their own size from it
     const bold = b.brave ? (o.mass < e.mass*4 && b.acc > 0.7) : (b.aggr > 0.85 && b.acc > 0.8 && o.mass < e.mass*3);
-    const lure = o.isPlayer ? (b.brave ? 2.5 : 1.3) : 1;   // the real player is the most interesting target
+    const lure = o.human ? (b.brave ? 2.5 : 1.3) : 1;   // real players are the most interesting targets
     if (o.r > e.r*1.1 && !bold && !o.duel && o.immune <= 0.5 && d < (b.brave ? 260 : 380) + o.r && d < td) { td = d; threat = o; }
     if (free && e.r > o.r*1.1) { const s = o.mass/(d+80)*lure; if (s > ps) { ps = s; prey = o; } }
     else if (free && bold && o.r > e.r*1.1) { const s = e.mass*0.6/(d+80)*lure; if (s > ps) { ps = s; prey = o; } }
-    else if (free && b.brave && o.isPlayer) { const s = e.mass*0.5/(d+80)*lure; if (s > ps) { ps = s; prey = o; } }
+    else if (free && b.brave && o.human) { const s = e.mass*0.5/(d+80)*lure; if (s > ps) { ps = s; prey = o; } }
   }
   if (threat && e.hidden) { b.tx = e.x; b.ty = e.y; return; }
   if (threat) {
@@ -1971,14 +2029,9 @@ function moveStep(dt){
     if (e.dead) continue;
     if (e.duel) { e.vx = e.vy = 0; continue; }
     let dx = 0, dy = 0, thr = 1;
-    if (e.isPlayer) {
-      if (joy.used) { dx = joy.dx; dy = joy.dy; thr = joy.thr; }
-      else {
-        const mx = mouse.x - W/2, my = mouse.y - H/2, d = Math.hypot(mx, my);
-        if (d > 1) { dx = mx/d; dy = my/d; }
-        thr = mouse.active ? clamp((d - 4)/(e.r*cam.z + 60), 0, 1) : 0;
-      }
-    } else {
+    if (e.isPlayer) ({dx, dy, thr} = localInput(e));
+    else if (e.remote) { const i = e.inp; if (i) { dx = i.dx; dy = i.dy; thr = i.thr; } else thr = 0; }   // a friend in a room
+    else {
       botThink(e, dt);
       const tx = e.bot.tx - e.x, ty = e.bot.ty - e.y, d = Math.hypot(tx, ty);
       if (d > 1) { dx = tx/d; dy = ty/d; }
@@ -1994,7 +2047,7 @@ function moveStep(dt){
     }
     if (e.dash > 0) { dx = e.dashDx; dy = e.dashDy; thr = 1; }
     // in an arena round, bots steer back inside a closing ring
-    if (arena && !e.isPlayer) {
+    if (arena && e.bot) {
       const ox = e.x - ring.cx, oy = e.y - ring.cy, od = Math.hypot(ox, oy), edge = ring.r - e.r - 140;
       if (od > edge && od > 1) { const w = clamp((od - edge)/160, 0, 1.5); dx -= ox/od*w*1.6; dy -= oy/od*w*1.6; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n; thr = 1; }
     }
@@ -2040,13 +2093,14 @@ function bushStep(dt){
   // smashed bushes grow back in the same spot after 40 seconds
   for (let i = regrow.length - 1; i >= 0; i--) {
     const g = regrow[i];
-    if (T >= g.t) { regrow.splice(i, 1); bushes.push({x: g.x, y: g.y, r: BUSH_R, seed: Math.random()*100, spikes: Array.from({length: 15}, () => rand(.86, 1.16)), grow: 0}); }
+    if (T >= g.t) { regrow.splice(i, 1); netQ.bush = true; bushes.push({x: g.x, y: g.y, r: BUSH_R, seed: Math.random()*100, spikes: Array.from({length: 15}, () => rand(.86, 1.16)), grow: 0}); }
   }
 }
 const BUSH_REGROW = 40;
 function smashBush(b, by){
   b.dead = true;
   regrow.push({t: T + BUSH_REGROW, x: b.x, y: b.y});
+  netQ.bush = true;
   burst(b.x, b.y, b.r, '#d25cb6', 34);
   addFloat(b.x, b.y - b.r - 14, t('smashed'), '#d25cb6');
   for (const e of ents) if (e.hidden && Math.hypot(e.x-b.x, e.y-b.y) < b.r*1.2) { e.hidden = false; addFloat(e.x, e.y - e.r - 8, t('exposed'), '#ffc94a'); }
@@ -2070,6 +2124,7 @@ function pelletStep(dt){
       if (dy > r || dy < -r || dx*dx+dy*dy > r2) continue;
       if (p.noEat === e.id && T < p.noEatT) continue;
       e.mass += p.m; pellets.splice(i, 1);
+      if (netHosting()) netQ.pe.push(p.id);
       if (e.isPlayer) sfx.pop();
     }
     e.r = radius(e.mass);
@@ -2107,18 +2162,36 @@ function pairStep(){
 function startDuel(att, def){
   const cx = (att.x + def.x)/2, cy = (att.y + def.y)/2;
   const R = Math.max(Math.hypot(att.x-cx, att.y-cy) + att.r, Math.hypot(def.x-cx, def.y-cy) + def.r) + 14;
-  const du = {att, def, round: null, pause: 0.45, finish: null, cx, cy, R, age: 0,
+  const du = {id: ++duelSeq, att, def, round: null, pause: 0.45, finish: null, cx, cy, R, age: 0, rt: {},
     mine: att.isPlayer ? 'att' : def.isPlayer ? 'def' : null};
   att.duel = def.duel = du; att.vx = att.vy = def.vx = def.vy = 0;
   duels.push(du);
   if (du.mine) { sfx.duel(); openDuelUI(du); }
+  // a friend in a room answers on their own phone, in their own language
+  for (const side of ['att','def']) {
+    const me = du[side], opp = du[side === 'att' ? 'def' : 'att'];
+    if (!me.remote) continue;
+    const gain = Math.round(takeAmount(me, opp)), loss = takeAmount(opp, me);
+    netSend({t: 'duel', to: me.remote, id: du.id, side, opp: opp.id, gain, loss: Math.round(loss), eat: gain >= Math.round(opp.mass) - MIN_MASS ? Math.round(opp.mass) : 0,
+      die: me.mass - loss < MIN_MASS, cx: Math.round(cx), cy: Math.round(cy), R: Math.round(R)});
+  }
 }
 function startRound(du){
-  const q = du.mine ? makeQuestion() : null, time = q ? q.time : ROUND_TIME;
-  const r = du.round = {t: 0, q, time, ans: {}, bot: {}, done: false, winner: null, why: ''};
-  const slow = q && q.typed ? time/ROUND_TIME*1.1 : 1;
+  const q = du.mine ? makeQuestion() : null;
+  // the real players in the duel set the clock; if one is on the Hard level, bots slow down to typing speed
+  let time = q ? q.time : 0, typed = !!(q && q.typed);
   for (const side of ['att','def']) {
-    const e = du[side]; if (e.isPlayer) continue;
+    const rt = du.rt[side];
+    if (rt) { time = Math.max(time, rt.time); typed = typed || rt.typed; }
+    else if (du[side].remote) time = Math.max(time, ROUND_TIME);
+  }
+  if (!time) time = ROUND_TIME;
+  const r = du.round = {t: 0, q, time, wait: 0, ans: {}, bot: {}, done: false, winner: null, why: ''};
+  const slow = typed ? time/ROUND_TIME*1.1 : 1;
+  for (const side of ['att','def']) {
+    const e = du[side];
+    if (e.remote) { r.wait = 0.5; netSend({t: 'round', to: e.remote, id: du.id}); continue; }   // a little extra for the network
+    if (!e.bot) continue;
     r.bot[side] = {at: (1.2 + Math.random()*2.3)/e.bot.spd*slow, ok: Math.random() < e.bot.acc, done: false};
   }
   if (du.mine) renderRound(du);
@@ -2135,7 +2208,7 @@ function duelStep(du, dt){
     const b = r.bot[side];
     if (b && !b.done && r.t >= b.at) { b.done = true; register(du, side, b.ok); if (r.done) return; }
   }
-  if (!r.done && r.t >= r.time) roundOver(du, null, 'timeout');
+  if (!r.done && r.t >= r.time + r.wait) roundOver(du, null, 'timeout');
   if (du.mine && !r.done) $('dBar').style.transform = `scaleX(${clamp(1 - r.t/r.time, 0, 1)})`;
 }
 function register(du, side, ok){
@@ -2150,8 +2223,9 @@ function register(du, side, ok){
 function roundOver(du, side, why){
   const r = du.round; r.done = true; r.winner = side; r.why = why;
   du.finish = side || 'none';
-  du.pause = du.mine ? 1.25 : 0.25;
+  du.pause = du.mine || du.att.remote || du.def.remote ? 1.25 : 0.25;
   if (du.mine) showRoundResult(du);
+  for (const s of ['att','def']) if (du[s].remote) netSend({t: 'res', to: du[s].remote, id: du.id, w: side, why});
 }
 // what the winner can take: up to their own size (1.5x from a cracked blob), never more than the loser has
 function takeAmount(w, l){ return Math.min(w.mass*(l.cracked > 0 ? 1.5 : 1), l.mass); }
@@ -2185,11 +2259,14 @@ function endDuel(du){
   if (du.finish === 'none') {
     att.immune = def.immune = 1.0; separate(att, def);
     if (du.mine) info = {msg: t('bounce'), good: null};
+    for (const e of [att, def]) if (e.remote) netSend({t: 'dend', to: e.remote, id: du.id, k: 'bounce', g: null});
   } else {
     const w = du[du.finish], l = du[du.finish === 'att' ? 'def' : 'att'];
     const res = takeFrom(w, l);
     if (w.isPlayer) { stats.duels++; info = {msg: res.eaten ? t('youAte', {name: l.name}) : t('youTook', {n: res.amount, name: l.name}), good: true}; }
     else if (l.isPlayer && !res.eaten) info = {msg: t('tookFromYou', {name: w.name, n: res.amount}), good: false};
+    if (w.remote) netSend({t: 'dend', to: w.remote, id: du.id, k: res.eaten ? 'youAte' : 'youTook', v: {name: l.name, n: res.amount}, g: true});
+    if (l.remote) netSend({t: 'dend', to: l.remote, id: du.id, k: res.eaten ? '' : 'tookFromYou', v: {name: w.name, n: res.amount}, g: false});
   }
   if (du.mine) {
     closeDuelUI();
@@ -2202,6 +2279,8 @@ function eliminate(l, killer){
   burst(l.x, l.y, l.r, `hsl(${l.hue},80%,65%)`, 40);
   if (killer) addFloat(killer.x, killer.y - killer.r - 10, t('ate', {name: l.name.toUpperCase()}), '#46e09a');
   if (l.isPlayer) gameOver(killer);
+  if (l.remote) netSend({t: 'out', to: l.remote, killer: killer ? killer.name : '', boss: !!(killer && killer.boss), ringOut: !!l.ringOut,
+    place: ents.filter(e => !e.dead).length + 1});
 }
 function bubblePush(dt){
   for (const du of duels) {
@@ -2215,6 +2294,7 @@ function bubblePush(dt){
 
 /* ================= fx ================= */
 function burst(x, y, r, c, n){
+  if (netHosting() && netQ.fx.length < 40) netQ.fx.push(['b', Math.round(x), Math.round(y), Math.round(r), c, n]);
   if (parts.length > 300) return;
   if (crowd) n = Math.ceil(n/2);
   for (let i=0; i<n; i++) {
@@ -2222,7 +2302,10 @@ function burst(x, y, r, c, n){
     parts.push({x: x + Math.cos(a)*r*0.8, y: y + Math.sin(a)*r*0.8, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: rand(.4,.9), max: .9, c, s: rand(3, 8)});
   }
 }
-function addFloat(x, y, text, c){ floats.push({x, y, text, c, life: 1.4}); }
+function addFloat(x, y, text, c){
+  if (netHosting() && netQ.fx.length < 40) netQ.fx.push(['f', Math.round(x), Math.round(y), text, c]);
+  floats.push({x, y, text, c, life: 1.4});
+}
 function near(e){ return player && !player.dead && Math.hypot(e.x-player.x, e.y-player.y) < 900; }
 
 /* ================= camera ================= */
@@ -2244,6 +2327,7 @@ function camStep(dt){
 /* ================= main update ================= */
 let hudT = 0;
 function update(dt){
+  if (room.peerGame) { peerUpdate(dt); return; }   // in a friend's room, their phone runs the arena
   T += dt;
   for (const e of ents) {
     e.r = radius(e.mass);
@@ -2266,7 +2350,8 @@ function update(dt){
   if (arena) ringStep(dt);
   ents = ents.filter(e => !e.dead);
   if (arena) {
-    if (state === 'play' && player && !player.dead && ents.length === 1) victory();
+    if (room.on && room.host) { if (room.playing) checkRoomEnd(); }
+    else if (state === 'play' && player && !player.dead && ents.length === 1) victory();
   } else {
     // menu backdrop: keep the world busy
     if (ents.filter(e => e.bot && !e.boss).length < BOT_COUNT) { respawnT -= dt; if (respawnT <= 0) { ents.push(makeBot(randomBotMass(true))); respawnT = rand(1, 3); } }
@@ -2278,6 +2363,7 @@ function update(dt){
   for (const f of floats) { f.y -= 40*dt; f.life -= dt; }
   floats = floats.filter(f => f.life > 0);
   if (player && !player.dead) { lastPlayerPos.x = player.x; lastPlayerPos.y = player.y; if (stats) stats.peak = Math.max(stats.peak, player.mass); }
+  if (netHosting()) { room.snapT -= dt; if (room.snapT <= 0) { room.snapT = SNAP_EVERY; hostSnapshot(); } }
   camStep(dt);
   if (player && state === 'play') {
     const cd = Math.max(0, player.dashCd || 0), deg = 360 * (1 - cd / DASH_COOLDOWN);
@@ -2540,10 +2626,12 @@ optBtns.forEach(b => b.addEventListener('click', () => answer(+b.dataset.i)));
 function openDuelUI(du){
   const me = du.mine, opp = du[me === 'att' ? 'def' : 'att'];
   const el = $('duel');
-  const gain = Math.round(takeAmount(player, opp)), loss = takeAmount(opp, player);
+  const gain = du.gain ?? Math.round(takeAmount(player, opp)), loss = du.loss ?? takeAmount(opp, player);
   const title = me === 'att' ? t('youAttacked', {name: opp.name}) : t('attackedYou', {name: opp.name});
-  const winTxt = gain >= Math.round(opp.mass) - MIN_MASS ? t('winEat', {n: Math.round(opp.mass)}) : t('win', {n: gain});
-  const loseTxt = player.mass - loss < MIN_MASS ? t('loseEaten') : t('lose', {n: Math.round(loss)});
+  // in a friend's room the host sends the exact outcome, since sizes here can be a moment behind
+  const eats = du.net ? du.eat > 0 : gain >= Math.round(opp.mass) - MIN_MASS, dies = du.net ? du.die : player.mass - loss < MIN_MASS;
+  const winTxt = eats ? t('winEat', {n: du.net ? du.eat : Math.round(opp.mass)}) : t('win', {n: gain});
+  const loseTxt = dies ? t('loseEaten') : t('lose', {n: Math.round(loss)});
   $('dTitle').textContent = title;
   $('dGoal').innerHTML = `${esc(t('answerFirst'))} <b style="color:var(--good)">${esc(winTxt)}</b> · <b style="color:var(--bad)">${esc(loseTxt)}</b>`;
   const flip = settings.hard && settings.learn !== 'ko';
@@ -2585,7 +2673,12 @@ function answer(i){
   optBtns.forEach(b => b.disabled = true);
   if (ok) gotItRight(du);
   else { sfx.wrong(); setStatus(t('notQuite'), 'bad'); }
-  register(du, du.mine, ok);
+  submitAnswer(du, ok);
+}
+// in a friend's room the host decides who answered first
+function submitAnswer(du, ok){
+  if (du.net) { du.round.ans[du.mine] = ok; netSend({t: 'ans', id: du.id, ok}); }
+  else register(du, du.mine, ok);
 }
 function gotItRight(du){
   stats.words++; sfx.right();
@@ -2610,7 +2703,7 @@ function typeAnswer(){
   }
   dInput.className = 'right'; dInput.value = q.answer; dInput.readOnly = true;
   gotItRight(du);
-  register(du, du.mine, true);
+  submitAnswer(du, true);
 }
 function showRoundResult(du){
   const r = du.round, q = r.q, me = du.mine, opp = du[me === 'att' ? 'def' : 'att'];
@@ -2656,7 +2749,8 @@ function updateHUD(){
   $('bossTag').hidden = !(playing && bossVol > 0.25 && threatIsBoss);
   if (state !== 'menu') {
     const sorted = ents.slice().sort((a, b) => b.mass - a.mass);
-    const rows = sorted.slice(0, 8).map((e, i) => `<div class="row${e === player ? ' me' : ''}"><span>${i+1}</span><span class="n">${esc(e.name)}</span><span>${Math.round(e.mass)}</span></div>`);
+    const tag = e => room.on && e.human && e !== player ? ' 👤' : '';   // real players in a room
+    const rows = sorted.slice(0, 8).map((e, i) => `<div class="row${e === player ? ' me' : ''}"><span>${i+1}</span><span class="n">${esc(e.name)}${tag(e)}</span><span>${Math.round(e.mass)}</span></div>`);
     const idx = player ? sorted.indexOf(player) : -1;
     if (idx >= 8) rows.push(`<div class="row me"><span>${idx+1}</span><span class="n">${esc(player.name)}</span><span>${Math.round(player.mass)}</span></div>`);
     $('lb').innerHTML = `<div class="h">${esc(t('biggest'))}</div>` + rows.join('');
@@ -2729,7 +2823,7 @@ $('moreBtn').addEventListener('click', () => {
 });
 refreshStart();
 function syncLobbyCorner(){
-  const lobby = state !== 'play' && $('practice').hidden && $('adWait').hidden && $('info').hidden;
+  const lobby = state !== 'play' && $('practice').hidden && $('adWait').hidden && $('info').hidden && $('room').hidden;
   $('moreGames').hidden = !lobby;
   if (!lobby) { $('morePanel').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); }
 }
@@ -2802,24 +2896,41 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') nextCard(false);
 });
 
-function startGame(){
+// read the start screen into settings; false if the two languages are the same
+function readStartForm(){
   const learn = $('learnIn').value, speak = $('speakIn').value;
-  if (learn === speak) { refreshStart(); return; }
+  if (learn === speak) { refreshStart(); return false; }
   settings.name = ($('nameIn').value || 'You').trim().slice(0, 14) || 'You';
   settings.speak = speak; settings.learn = learn; settings.streak = -1; settings.hard = $('levelIn').value === 'hard';
   saveSettings(); loadProgress(); lastQ = -1; updateLessonPill();
   initAudio();
+  return true;
+}
+function startGame(){
+  if (!readStartForm()) return;
   if (adPending) return;
   adPending = true;
-  showPreGameAd().then(() => { adPending = false; beginRound(); });
+  showPreGameAd(lastRoundWon).then(() => { adPending = false; beginRound(); });
 }
 let adPending = false;
-// In the phone app an AdMob interstitial plays before every game. The app wrapper shows it and calls
-// window.__languageioAdDone() when it closes (or fails). On the website there is no ad.
-function showPreGameAd(){
+// In the phone app an AdMob interstitial plays before every second game, and never right after a win.
+// The count is kept between visits so closing and reopening the app doesn't bring an ad sooner.
+// The app wrapper shows the ad and calls window.__languageioAdDone() when it closes (or fails).
+// On the website there is no ad.
+const AD_EVERY = 2;
+function adDue(justWon){
+  if (justWon) return false;
+  let n = 0;
+  try { n = (parseInt(localStorage.getItem('languageio-adcount'), 10) || 0) + 1; } catch (e) {}
+  const due = n >= AD_EVERY;
+  try { localStorage.setItem('languageio-adcount', String(due ? 0 : n)); } catch (e) {}
+  return due;
+}
+function showPreGameAd(justWon){
   return new Promise(resolve => {
     const bridge = window.ReactNativeWebView;
     if (!bridge) { resolve(); return; }
+    if (!adDue(justWon)) { resolve(); return; }
     let done = false;
     const finish = () => { if (done) return; done = true; clearTimeout(timer); window.__languageioAdDone = null; $('adWait').hidden = true; if (AC && AC.state === 'suspended') AC.resume(); resolve(); };
     const timer = setTimeout(finish, 60000);
@@ -2837,9 +2948,433 @@ function beginRound(){
 }
 $('dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); playerDash(); });
 $('playBtn').addEventListener('click', startGame);
-$('againBtn').addEventListener('click', startGame);
-$('menuBtn').addEventListener('click', () => { $('over').hidden = true; $('start').hidden = false; state = 'menu'; buildWorld(false); });
+$('againBtn').addEventListener('click', () => room.on ? backToRoom() : startGame());
+$('menuBtn').addEventListener('click', () => { if (room.on) leaveRoom(); $('over').hidden = true; $('start').hidden = false; state = 'menu'; buildWorld(false); });
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+
+/* ================= rooms: play with friends =================
+   One player creates a room and gets a 4-letter code; friends type it in to join. The host's phone runs the
+   whole arena (bots, ring, letters, duels) and sends everyone a snapshot 5 times a second. Friends send back
+   only where they're steering, dashes and their duel answers. Each player answers their own question in their
+   own language, and the host decides who answered first. Bots fill every spot real players don't take.
+   Messages travel over a Supabase Realtime channel named after the room code (nothing is stored).
+   Without a Supabase project set, rooms still work between tabs of one browser on localhost, for testing. */
+const ONLINE = {url: 'https://ajzegetcvinvmyutghwb.supabase.co', key: 'sb_publishable_lKOi7DYHcaOnUZzEy6GG_A_663J-wQx'};   // Supabase project URL and its publishable (anon) key
+const LOCAL_ROOMS = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]onlinerooms/.test(location.search)) || /[?&]localrooms/.test(location.search);
+const ROOMS_ON = !!(ONLINE.url && ONLINE.key) || LOCAL_ROOMS;
+const MAX_FRIENDS = 11, SNAP_EVERY = 0.2;
+const room = {on: false, code: '', host: false, id: '', hue: 42, tr: null, members: [], hostSeen: false, playing: false,
+  peerGame: false, myEnt: 0, peerEnt: new Map(), snapT: 0, snapAt: 0, inT: 0, inKeep: 0, lastIn: '', joinTimer: 0};
+let netQ = {pe: [], pa: [], fx: [], bush: false};
+let netEnts = new Map();
+const netHosting = () => room.on && room.host && room.playing;
+function netSend(d){ if (room.tr) { d.from = room.id; try { room.tr.send(d); } catch (e) { console.error(e); } } }
+
+// Names other people see. A name that looks rude is swapped for a friendly random one.
+const RUDE = /(fuck|fuk|shit|bitch|cunt|dick|cock|pussy|nigg|fag|porn|sex|puta|puto|mierda|pendej|verga|chinga|merde|putain|salope|connard|tangina|putangina|gago|puki|kupal|씨발|시발|병신|좆|섹스)/i;
+function safeName(n){
+  const flat = String(n).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}]/gu, '').replace(/0/g, 'o').replace(/1/g, 'i');
+  return RUDE.test(flat) ? NAMES[Math.floor(Math.random()*NAMES.length)] : n;
+}
+
+/* ----- the two ways messages travel ----- */
+function makeLocalTransport(code, me, onMsg, onPeers){
+  const bc = new BroadcastChannel('languageio-room-' + code), peers = new Map();
+  let meta = null;
+  const emit = () => onPeers([...(meta ? [meta] : []), ...[...peers.values()].map(p => p.meta)]);
+  bc.onmessage = ev => {
+    const m = ev.data;
+    if (m.k === 'p') {
+      if (m.leave) peers.delete(m.id); else peers.set(m.id, {meta: m.meta, seen: performance.now()});
+      if (m.ask && meta) bc.postMessage({k: 'p', id: me, meta});
+      emit();
+    } else if (m.k === 'm') onMsg(m.d);
+  };
+  const beat = setInterval(() => {
+    if (meta) bc.postMessage({k: 'p', id: me, meta});
+    const now = performance.now(); let gone = false;
+    for (const [id, p] of peers) if (now - p.seen > 3500) { peers.delete(id); gone = true; }
+    if (gone) emit();
+  }, 1000);
+  return {
+    track(m){ meta = m; bc.postMessage({k: 'p', id: me, meta, ask: true}); emit(); },
+    send(d){ bc.postMessage({k: 'm', d}); },
+    close(){ clearInterval(beat); try { bc.postMessage({k: 'p', id: me, leave: true}); } catch (e) {} bc.close(); }
+  };
+}
+let sbClient = null;
+function loadSupabase(){
+  return new Promise((res, rej) => {
+    if (window.supabase) { res(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+async function makeSupabaseTransport(code, me, onMsg, onPeers){
+  await loadSupabase();
+  sbClient = sbClient || window.supabase.createClient(ONLINE.url, ONLINE.key, {auth: {persistSession: false, autoRefreshToken: false}, realtime: {params: {eventsPerSecond: 40}}});
+  const ch = sbClient.channel('languageio-room-' + code, {config: {broadcast: {self: false, ack: false}, presence: {key: me}}});
+  ch.on('broadcast', {event: 'm'}, ({payload}) => onMsg(payload));
+  ch.on('presence', {event: 'sync'}, () => onPeers(Object.values(ch.presenceState()).map(a => a[0]).filter(Boolean)));
+  await new Promise((res, rej) => {
+    const to = setTimeout(() => rej(new Error('timeout')), 9000);
+    ch.subscribe(status => {
+      if (status === 'SUBSCRIBED') { clearTimeout(to); res(); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { clearTimeout(to); rej(new Error(status)); }
+    });
+  });
+  return {
+    track(m){ ch.track(m); },
+    send(d){ ch.send({type: 'broadcast', event: 'm', payload: d}); },
+    close(){ try { ch.untrack(); sbClient.removeChannel(ch); } catch (e) {} }
+  };
+}
+function makeTransport(code, me, onMsg, onPeers){
+  if (ONLINE.url && ONLINE.key && !/[?&]localrooms/.test(location.search)) return makeSupabaseTransport(code, me, onMsg, onPeers);
+  if (LOCAL_ROOMS && 'BroadcastChannel' in window) return Promise.resolve(makeLocalTransport(code, me, onMsg, onPeers));
+  return Promise.reject(new Error('rooms off'));
+}
+
+/* ----- joining and leaving ----- */
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // no I or O, which look like 1 and 0
+const FRIEND_HUES = [200, 330, 150, 270, 15, 95, 180, 300, 230, 60, 120, 350];
+const randomCode = () => Array.from({length: 4}, () => CODE_LETTERS[Math.floor(Math.random()*CODE_LETTERS.length)]).join('');
+const myMeta = () => ({id: room.id, name: safeName(settings.name || 'You'), host: room.host, hue: room.hue, streak: effStreak(), crown: lastRoundWon});
+function roomMsg(el, text){ $(el).textContent = text; $(el).hidden = !text; }
+function showRoomPick(){ $('roomPick').hidden = false; $('roomLobby').hidden = true; roomMsg('roomNote', ''); }
+async function connectRoom(code, asHost){
+  Object.assign(room, {on: true, code, host: asHost, id: Math.random().toString(36).slice(2, 10), members: [], hostSeen: asHost,
+    playing: false, peerGame: false, myEnt: 0, hue: asHost ? 42 : FRIEND_HUES[Math.floor(Math.random()*FRIEND_HUES.length)]});
+  room.peerEnt = new Map();
+  $('roomPick').hidden = true; $('roomLobby').hidden = true; roomMsg('roomErr', ''); roomMsg('roomNote', t('connecting'));
+  let tr;
+  try { tr = await makeTransport(code, room.id, onNetMsg, onNetPeers); }
+  catch (e) { console.error(e); room.on = false; showRoomPick(); roomMsg('roomErr', t('netError')); return; }
+  if (!room.on || room.code !== code) { tr.close(); return; }   // left while connecting
+  room.tr = tr;
+  tr.track(myMeta());
+  if (asHost) { roomMsg('roomNote', ''); renderLobby(); }
+  else room.joinTimer = setTimeout(() => {
+    if (room.on && !room.hostSeen) { leaveRoom(true); showRoomPick(); roomMsg('roomErr', t('roomNotFound')); }
+  }, 6000);
+}
+function enterRoom(code, asHost){
+  roomMsg('roomErr', '');
+  if (adPending) return;
+  adPending = true;
+  // the ad plays as you go into a room, never while others are waiting on you
+  showPreGameAd(false).then(() => { adPending = false; $('room').hidden = false; connectRoom(code, asHost); });
+}
+function leaveRoom(keepScreen){
+  clearTimeout(room.joinTimer);
+  if (room.tr) room.tr.close();
+  const wasPeerGame = room.peerGame;
+  Object.assign(room, {on: false, tr: null, members: [], playing: false, peerGame: false, hostSeen: false, myEnt: 0});
+  room.peerEnt = new Map();
+  closeDuelUI();
+  if (wasPeerGame || state !== 'menu') { if (player) player.duel = null; state = 'menu'; buildWorld(false); }
+  if (!keepScreen) { $('room').hidden = true; $('over').hidden = true; $('start').hidden = false; }
+}
+function backToRoom(){
+  $('over').hidden = true;
+  if (!room.host) { room.peerGame = false; state = 'menu'; buildWorld(false); }
+  else { state = 'menu'; if (!room.playing) buildWorld(false); }
+  if (room.tr) room.tr.track(myMeta());   // wins show as a crown next round
+  $('room').hidden = false; roomMsg('roomNote', ''); renderLobby();
+}
+function setOverButtons(){
+  $('againBtn').textContent = room.on ? t('backToRoom') : t('playAgain');
+  $('menuBtn').textContent = room.on ? t('leaveRoom') : t('settingsBtn');
+}
+function renderLobby(){
+  if (!room.on || $('room').hidden || !(room.host || room.hostSeen)) return;
+  $('roomPick').hidden = true; $('roomLobby').hidden = false;
+  $('roomCodeShow').textContent = room.code;
+  $('roomHint').textContent = room.host ? t('roomHint') : '';
+  $('roomHint').hidden = !room.host;
+  const list = room.members.slice().sort((a, b) => (b.host - a.host) || String(a.name).localeCompare(b.name));
+  $('roomList').innerHTML = list.map(m => {
+    const tags = [m.host ? t('hostTag') : '', m.id === room.id ? t('youTag') : ''].filter(Boolean).join(' · ');
+    return `<div><i style="background:hsl(${+m.hue || 42},80%,60%)"></i><span>${esc(safeName(m.name))}</span><small>${esc(tags)}</small></div>`;
+  }).join('');
+  $('roomStart').hidden = !room.host; $('roomStart').disabled = room.playing;
+  $('roomWait').textContent = room.playing ? t('matchOn') : room.host ? '' : t('waitingHost');
+  $('roomWait').hidden = !$('roomWait').textContent;
+}
+function onNetPeers(list){
+  if (!room.on) return;
+  room.members = list.filter(m => m && m.id);
+  if (room.host) {
+    // a friend who leaves mid-match: a bot takes over their blob
+    for (const [id, e] of room.peerEnt) if (!room.members.some(m => m.id === id)) { toBot(e); room.peerEnt.delete(id); }
+  } else if (room.members.some(m => m.host)) {
+    if (!room.hostSeen) { room.hostSeen = true; clearTimeout(room.joinTimer); roomMsg('roomNote', ''); }
+  } else if (room.hostSeen) { hostGone(); return; }
+  renderLobby();
+}
+function hostGone(){
+  leaveRoom(true);
+  $('start').hidden = true; $('over').hidden = true; $('room').hidden = false;
+  showRoomPick(); roomMsg('roomErr', t('hostLeft'));
+}
+function toBot(e){
+  e.remote = null; e.human = false; e.inp = null;
+  e.bot = {acc: .7, spd: 1, aggr: .6, careful: .6, think: 0, tx: e.x, ty: e.y, wx: 0, wy: 0, brave: false};
+  const du = e.duel;
+  if (du && du.round && !du.round.done) du.round.bot[du.att === e ? 'att' : 'def'] = {at: du.round.t + 1, ok: Math.random() < .7, done: false};
+}
+function onNetMsg(m){
+  if (!room.on || !m || m.from === room.id || (m.to && m.to !== room.id)) return;
+  try { if (room.host) hostMsg(m); else peerMsg(m); } catch (e) { console.error(e); }
+}
+
+/* ----- host side ----- */
+const packEnt = e => [e.id, e.name, e.hue, e.streak, e.boss ? 1 : 0, e.human ? 1 : 0, e.crown ? 1 : 0, Math.round(e.x), Math.round(e.y), Math.round(e.mass*10)];
+const packPellet = p => [p.id, Math.round(p.x), Math.round(p.y), p.ch, Math.round(p.m*10), p.h, Math.round(p.vx), Math.round(p.vy)];
+const packBushes = () => ({b: bushes.map(b => [Math.round(b.x), Math.round(b.y), +b.seed.toFixed(2), b.spikes.map(v => +v.toFixed(2)), +(b.grow ?? 1).toFixed(2)]),
+  g: regrow.map(g => [Math.round(g.x), Math.round(g.y), +(g.t - T).toFixed(1)])});
+const packRing = () => [Math.round(ring.r), ring.phase === 'shrink' ? 1 : 0, Math.round(ring.t*10), ring.stage, Math.round(ring.to)];
+function hostStart(){
+  if (!room.host || room.playing) return;
+  const friends = room.members.filter(m => !m.host && m.id !== room.id).slice(0, MAX_FRIENDS);
+  loadProgress(); lastQ = -1; updateLessonPill();
+  beginRound();
+  room.peerEnt = new Map();
+  // friends take the places of the smallest bots
+  const small = ents.filter(e => e.bot && !e.boss).sort((a, b) => a.mass - b.mass);
+  for (const m of friends) {
+    const b = small.shift(); if (b) ents.splice(ents.indexOf(b), 1);
+    const e = spawnHuman({name: safeName(String(m.name || '?').slice(0, 14)), hue: +m.hue || 200, streak: Math.max(0, m.streak | 0), crown: !!m.crown});
+    e.remote = m.id; room.peerEnt.set(m.id, e);
+  }
+  stats.field = aliveCount();
+  netQ = {pe: [], pa: [], fx: [], bush: false};
+  room.playing = true; room.snapT = SNAP_EVERY;
+  startBgTicker();
+  netSend({t: 'start', peers: Object.fromEntries([...room.peerEnt].map(([id, e]) => [id, e.id])), e: ents.map(packEnt),
+    p: pellets.map(packPellet), b: packBushes(), r: packRing(), field: stats.field});
+  $('room').hidden = true;
+}
+function hostSnapshot(){
+  const e = [];
+  for (const x of ents) if (!x.dead) e.push([x.id, Math.round(x.x), Math.round(x.y), Math.round(x.mass*10),
+    (x.hidden ? 1 : 0) | (x.immune > 0 ? 2 : 0) | (x.cracked > 0 ? 4 : 0) | (x.duel ? 8 : 0) | (x.outside ? 16 : 0), Math.round(x.vx), Math.round(x.vy)]);
+  const msg = {t: 's', e, d: duels.map(du => [Math.round(du.cx), Math.round(du.cy), Math.round(du.R)]), r: packRing()};
+  if (netQ.pe.length) msg.pe = netQ.pe;
+  if (netQ.pa.length) msg.pa = netQ.pa.map(packPellet);
+  if (netQ.fx.length) msg.fx = netQ.fx;
+  if (netQ.bush) msg.b = packBushes();
+  netQ = {pe: [], pa: [], fx: [], bush: false};
+  netSend(msg);
+}
+function hostMsg(m){
+  const e = room.peerEnt.get(m.from);
+  if (!e || e.dead) return;
+  const du = e.duel, side = du && (du.att === e ? 'att' : 'def');
+  switch (m.t) {
+    case 'in': e.inp = {dx: clamp(+m.dx || 0, -1, 1), dy: clamp(+m.dy || 0, -1, 1), thr: clamp(+m.thr || 0, 0, 1)}; break;
+    case 'dash': tryDash(e, +m.dx || 0, +m.dy || 0); break;
+    case 'ready':   // the friend's question is ready; their clock decides the round's length
+      if (du && du.id === m.id) {
+        du.rt[side] = {time: clamp(+m.time || ROUND_TIME, 3, 24), typed: !!m.typed};
+        if (du.round && !du.round.done) du.round.time = Math.max(du.round.time, du.rt[side].time);
+      }
+      break;
+    case 'ans': if (du && du.id === m.id && du.round && du.pause <= 0) register(du, side, !!m.ok); break;
+  }
+}
+function checkRoomEnd(){
+  const alive = ents.filter(e => !e.dead);
+  if (alive.length > 1 && alive.some(e => e.human)) return;
+  const w = alive.length === 1 ? alive[0] : null;
+  hostSnapshot();
+  room.playing = false;
+  netSend({t: 'end', w: w ? w.name : '', wid: w ? w.id : 0});
+  if (w && w === player && state === 'play') victory();
+  else if (w) showBanner(t('roundWinner', {name: w.name}), null);
+  renderLobby();
+}
+
+/* ----- friend side ----- */
+function peerEntFrom(a){
+  const mass = a[9]/10;
+  return {id: a[0], name: a[1], hue: a[2], streak: a[3], boss: !!a[4], human: !!a[5], crown: !!a[6], x: a[7], y: a[8], sx: a[7], sy: a[8],
+    svx: 0, svy: 0, vx: 0, vy: 0, mass, r: radius(mass), wob: Math.random()*100, immune: 2, cracked: 0, slow: 0, burst: 0, dash: 0, dashCd: 0,
+    hidden: false, outside: false, duel: null, dead: false, bot: null, isPlayer: false};
+}
+const peerPelletFrom = a => ({id: a[0], x: a[1], y: a[2], ch: a[3], m: a[4]/10, h: a[5], c: `hsl(${a[5]},90%,70%)`, vx: a[6], vy: a[7], noEat: 0, noEatT: 0});
+function applyBushes(B){
+  bushes = B.b.map(([x, y, seed, spikes, grow]) => ({x, y, r: BUSH_R, seed, spikes, grow}));
+  regrow = B.g.map(([x, y, left]) => ({x, y, t: T + left}));
+}
+function applyRing(R){
+  const phase = R[1] ? 'shrink' : 'wait';
+  if (phase === 'shrink' && ring.phase === 'wait' && state === 'play') showBanner(t('ringClosing'), null);
+  Object.assign(ring, {r: R[0], phase, t: R[2]/10, stage: R[3], to: R[4]});
+}
+function peerStart(m){
+  room.playing = true;
+  const mine = m.peers && m.peers[room.id];
+  if (!mine) { renderLobby(); return; }   // joined while a match was on: play the next one
+  closeDuelUI();
+  arena = true; resetRing(); applyRing(m.r);
+  duels = []; parts = []; floats = [];
+  ents = m.e.map(peerEntFrom); netEnts = new Map(ents.map(e => [e.id, e]));
+  pellets = m.p.map(peerPelletFrom);
+  applyBushes(m.b);
+  player = netEnts.get(mine); player.isPlayer = true; room.myEnt = mine;
+  loadProgress(); lastQ = -1; updateLessonPill();
+  stats = {words: 0, duels: 0, peak: player.mass, start: T, field: m.field};
+  room.peerGame = true; room.snapAt = T; room.inT = 0; room.lastIn = '';
+  mouse.active = false; joy.on = false; joy.used = false; joy.thr = 0;
+  state = 'play';
+  $('room').hidden = true; $('start').hidden = true; $('over').hidden = true;
+  showBanner(t('startBanner'), true);
+}
+function peerSnapshot(m){
+  if (!room.peerGame) return;
+  room.snapAt = T;
+  const seen = new Set();
+  for (const a of m.e) {
+    const e = netEnts.get(a[0]); if (!e || e.dead) continue;
+    seen.add(e.id);
+    e.sx = a[1]; e.sy = a[2]; e.mass = a[3]/10; e.svx = a[5]; e.svy = a[6];
+    const f = a[4];
+    e.hidden = !!(f & 1); e.immune = f & 2 ? 1 : 0; e.cracked = f & 4 ? 2 : 0; e.outside = !!(f & 16);
+    if (e === player) e.srvDuel = !!(f & 8); else e.duel = f & 8 ? true : null;
+  }
+  for (const e of ents) if (!seen.has(e.id) && !e.dead) { e.dead = true; burst(e.x, e.y, e.r, `hsl(${e.hue},80%,65%)`, 30); }
+  ents = ents.filter(e => !e.dead);
+  const mineDu = player && player.duel;
+  duels = m.d.map(([cx, cy, R]) => ({cx, cy, R, mine: !!(mineDu && Math.hypot(mineDu.cx - cx, mineDu.cy - cy) < 8)}));
+  applyRing(m.r);
+  if (m.pa) for (const a of m.pa) pellets.push(peerPelletFrom(a));
+  if (m.pe) { const gone = new Set(m.pe); pellets = pellets.filter(p => !gone.has(p.id)); }
+  if (m.b) applyBushes(m.b);
+  if (m.fx) for (const f of m.fx) { if (f[0] === 'f') addFloat(f[1], f[2], f[3], f[4]); else burst(f[1], f[2], f[3], f[4], f[5]); }
+}
+function peerMsg(m){
+  const du = player && player.duel;
+  switch (m.t) {
+    case 'start': peerStart(m); break;
+    case 's':
+      if (!room.peerGame && !room.playing) { room.playing = true; renderLobby(); }   // joined while a match is on
+      peerSnapshot(m); break;
+    case 'duel': {
+      if (!room.peerGame || state !== 'play' || !player || player.dead) break;
+      const other = m.side === 'att' ? 'def' : 'att', opp = netEnts.get(m.opp) || {name: '?', mass: 20};
+      const d = {id: m.id, net: true, mine: m.side, [m.side]: player, [other]: opp, pause: 1e9, round: null, gain: m.gain, loss: m.loss, eat: m.eat, die: !!m.die, cx: m.cx, cy: m.cy, R: m.R};
+      player.duel = d; sfx.duel(); openDuelUI(d);
+      d.q = makeQuestion();
+      netSend({t: 'ready', id: m.id, time: d.q.time, typed: !!d.q.typed});
+      break;
+    }
+    case 'round':
+      if (du && du.id === m.id && du.q) { du.round = {t: 0, q: du.q, time: du.q.time, ans: {}, done: false, winner: null, why: ''}; du.pause = 0; renderRound(du); }
+      break;
+    case 'res':
+      if (du && du.id === m.id && du.round) { Object.assign(du.round, {done: true, winner: m.w, why: m.why}); du.pause = 1; showRoundResult(du); }
+      break;
+    case 'dend':
+      if (du && du.id === m.id) { player.duel = null; closeDuelUI(); }
+      if (m.k && state === 'play') {
+        showBanner(t(m.k, m.v), m.g);
+        if (m.g === true) { sfx.win(); stats.duels++; } else if (m.g === false) sfx.lose();
+      }
+      if (pendingLesson) { const msg = pendingLesson; pendingLesson = ''; setTimeout(() => showBanner(msg, true), 1600); }
+      break;
+    case 'out': peerOut(m); break;
+    case 'end':
+      room.playing = false;
+      if (m.wid && m.wid === room.myEnt && state === 'play' && player && !player.dead) victory();
+      else if (m.w && room.peerGame) showBanner(t('roundWinner', {name: m.w}), null);
+      renderLobby();
+      break;
+  }
+}
+function peerOut(m){
+  if (state !== 'play' || !player) return;
+  player.dead = true; player.duel = null;
+  state = 'over'; lastRoundWon = false;
+  closeDuelUI(); sfx.lose(); finishRound();
+  $('overPlace').textContent = t('placeOf', {p: m.place, n: stats.field});
+  $('overTitle').textContent = m.killer ? t('eatenBy', {name: m.killer}) : (m.ringOut ? t('outRing') : t('eaten'));
+  $('overSub').textContent = m.boss ? t('overBoss') : t('overSub');
+  showResults();
+}
+// a friend's frame: steer our own blob right away (the host's copy follows), glide everyone else to where the host has them
+function peerUpdate(dt){
+  T += dt;
+  const age = Math.min(0.4, T - room.snapAt), p = player;
+  for (const e of ents) {
+    e.r = radius(e.mass);
+    if (e === p) continue;
+    const k = Math.min(1, dt*12);
+    e.x += (e.sx + e.svx*age - e.x)*k; e.y += (e.sy + e.svy*age - e.y)*k;
+  }
+  if (p && !p.dead && state === 'play') {
+    if (p.dashCd > 0) p.dashCd -= dt;
+    if (p.dash > 0) p.dash -= dt;
+    if (!p.duel && !p.srvDuel) {
+      let {dx, dy, thr} = localInput(p);
+      if (p.dash > 0) { dx = p.dashDx; dy = p.dashDy; thr = 1; }
+      const sp = speedOf(p)*thr, k = p.dash > 0 ? 1 : Math.min(1, dt*7);
+      p.vx += (dx*sp - p.vx)*k; p.vy += (dy*sp - p.vy)*k;
+      p.x += p.vx*dt; p.y += p.vy*dt;
+    } else p.vx = p.vy = 0;
+    const tx = p.sx + p.svx*(age + 0.12), ty = p.sy + p.svy*(age + 0.12), off = Math.hypot(tx - p.x, ty - p.y);
+    const k = Math.min(1, dt*(off > 260 ? 20 : 3));
+    p.x = clamp(p.x + (tx - p.x)*k, p.r*0.5, WORLD - p.r*0.5); p.y = clamp(p.y + (ty - p.y)*k, p.r*0.5, WORLD - p.r*0.5);
+    if (p.outside && (!p.warnT || T > p.warnT)) { p.warnT = T + 4; showBanner(t('ringWarn'), false); }
+    lastPlayerPos.x = p.x; lastPlayerPos.y = p.y; stats.peak = Math.max(stats.peak, p.mass);
+    // where we're steering, sent only when it changes (and once a second regardless)
+    room.inT -= dt; room.inKeep -= dt;
+    if (room.inT <= 0) {
+      room.inT = 0.15;
+      const i = localInput(p), key = `${i.dx.toFixed(2)},${i.dy.toFixed(2)},${i.thr.toFixed(1)}`;
+      if (key !== room.lastIn || room.inKeep <= 0) { room.lastIn = key; room.inKeep = 1; netSend({t: 'in', dx: +i.dx.toFixed(2), dy: +i.dy.toFixed(2), thr: +i.thr.toFixed(1)}); }
+    }
+  }
+  const du = p && p.duel;
+  if (du && du.round && !du.round.done) { du.round.t += dt; $('dBar').style.transform = `scaleX(${clamp(1 - du.round.t/du.round.time, 0, 1)})`; }
+  const f = Math.pow(0.03, dt);
+  for (const q of pellets) if (q.vx || q.vy) {
+    q.x = clamp(q.x + q.vx*dt, 10, WORLD-10); q.y = clamp(q.y + q.vy*dt, 10, WORLD-10); q.vx *= f; q.vy *= f;
+    if (Math.abs(q.vx) < 3 && Math.abs(q.vy) < 3) q.vx = q.vy = 0;
+  }
+  for (const b of bushes) if ((b.grow ?? 1) < 1) b.grow = Math.min(1, b.grow + dt/3);
+  for (const q of parts) { q.x += q.vx*dt; q.y += q.vy*dt; q.vx *= 0.94; q.vy *= 0.94; q.life -= dt; }
+  parts = parts.filter(q => q.life > 0);
+  for (const q of floats) { q.y -= 40*dt; q.life -= dt; }
+  floats = floats.filter(q => q.life > 0);
+  camStep(dt);
+  if (p && state === 'play') {
+    const cd = Math.max(0, p.dashCd || 0), deg = 360 * (1 - cd / DASH_COOLDOWN);
+    const btn = $('dashBtn'); btn.style.setProperty('--cd', deg + 'deg'); btn.classList.toggle('cool', cd > 0);
+  }
+  audioStep();
+  hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); }
+}
+
+/* ----- room screen ----- */
+$('friendsBtn').hidden = !ROOMS_ON;
+$('friendsBtn').addEventListener('click', () => {
+  if (!readStartForm()) return;
+  $('start').hidden = true; $('room').hidden = false; roomMsg('roomErr', ''); showRoomPick();
+});
+$('roomCreate').addEventListener('click', () => enterRoom(randomCode(), true));
+function joinTyped(){
+  const code = $('roomCodeIn').value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (code.length !== 4) { roomMsg('roomErr', t('roomNotFound')); return; }
+  enterRoom(code, false);
+}
+$('roomJoin').addEventListener('click', joinTyped);
+$('roomCodeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+$('roomCodeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinTyped(); });
+$('roomStart').addEventListener('click', hostStart);
+$('roomLeave').addEventListener('click', () => leaveRoom());
+$('roomClose').addEventListener('click', () => leaveRoom());
 
 let lastRoundWon = false;
 function winsSoFar(){ try { return +(localStorage.getItem('languageio-wins') || 0); } catch (e) { return 0; } }
@@ -2849,6 +3384,7 @@ function showResults(){
   const secs = Math.round(T - stats.start);
   $('sPeak').textContent = Math.round(stats.peak); $('sWords').textContent = stats.words; $('sDuels').textContent = stats.duels;
   $('sTime').textContent = secs >= 60 ? t('mins', {m: Math.floor(secs/60), s: secs%60}) : t('secs', {s: secs});
+  setOverButtons();
   setTimeout(() => { if (state === 'over') $('over').hidden = false; }, 900);
 }
 function victory(){
@@ -2926,8 +3462,9 @@ let last = performance.now();
 // If frames stay slow (under ~30 per second) for a while, draw at a lower resolution. Big crowds on a phone
 // can otherwise use so much graphics memory that iOS shuts the game's web view down.
 let slowT = 0;
+let lastFrameAt = performance.now();
 function frame(t){
-  const raw = (t - last)/1000, dt = Math.min(0.05, raw); last = t;
+  const raw = (t - last)/1000, dt = Math.min(0.05, raw); last = t; lastFrameAt = performance.now();
   if (raw > 0.034 && raw < 0.5) slowT += raw; else slowT = Math.max(0, slowT - raw*0.5);
   if (slowT > 1.5 && dprCap > 1) { dprCap = Math.max(1, Math.min(dprCap, devicePixelRatio || 1) - 0.5); resize(); slowT = 0; }
   // The next frame is booked first and each half is guarded, so one unexpected error can't freeze the game.
@@ -2937,6 +3474,21 @@ function frame(t){
 }
 // The phone app calls this when iOS warns that memory is low: draw at the lowest resolution and drop effects,
 // which hands graphics memory back before iOS would have to shut the game's page down.
+// A room's host keeps the arena running for everyone. Browsers stop drawing frames for a page in a background
+// tab, so a small worker keeps time and the arena keeps moving (without drawing) until the page is back.
+let bgTicker = null;
+function startBgTicker(){
+  if (bgTicker || typeof Worker === 'undefined') return;
+  try {
+    bgTicker = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'], {type: 'text/javascript'})));
+    let prev = performance.now();
+    bgTicker.onmessage = () => {
+      const now = performance.now();
+      if (now - lastFrameAt > 150 && netHosting()) { try { update(Math.min(0.05, (now - prev)/1000)); } catch (e) { console.error(e); } }
+      prev = now;
+    };
+  } catch (e) { bgTicker = null; }
+}
 window.__languageioLowMemory = () => { dprCap = 1; resize(); parts = []; floats = []; };
 requestAnimationFrame(frame);
 })();
