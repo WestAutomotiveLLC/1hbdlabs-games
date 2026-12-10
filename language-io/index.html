@@ -1321,7 +1321,7 @@ const I18N = {
     days: "{n} days", looksOnly: "Looks only, no power: {x}.",
     noLook: "No look yet", goldRing: "Gold ring", blueFlame: "Blue flame", greenFlame: "Big green flame", purpleFlame: "Purple flame + boss music",
     lessonHead: "{lang} lesson {n} of {total} · {k}/{m} learned",
-    courseFirst: "Answer each word right twice in duels to learn it. Learn all 10 to open the next lesson.",
+    courseFirst: "Answer a word right once in a duel to learn it. Learn all 10 to open the next lesson.",
     courseReview: "Duels also review words from lessons you've finished ({n}).",
     pickTwo: "Pick two different languages.",
     practiceBtn: "Practice words", playBtn: "Play survival",
@@ -1366,7 +1366,7 @@ const I18N = {
     days: "{n} días", looksOnly: "Solo apariencia, sin poder: {x}.",
     noLook: "Sin apariencia aún", goldRing: "Anillo dorado", blueFlame: "Llama azul", greenFlame: "Gran llama verde", purpleFlame: "Llama morada + música de jefe",
     lessonHead: "{lang}: lección {n} de {total} · {k}/{m} aprendidas",
-    courseFirst: "Responde bien cada palabra dos veces en duelos para aprenderla. Aprende las 10 para abrir la siguiente lección.",
+    courseFirst: "Responde bien una palabra una vez en un duelo para aprenderla. Aprende las 10 para abrir la siguiente lección.",
     courseReview: "Los duelos también repasan palabras de las lecciones que ya terminaste ({n}).",
     pickTwo: "Elige dos idiomas diferentes.",
     practiceBtn: "Practicar palabras", playBtn: "Jugar supervivencia",
@@ -1411,7 +1411,7 @@ const I18N = {
     days: "{n} jours", looksOnly: "Apparence seulement, aucun pouvoir : {x}.",
     noLook: "Pas encore d'apparence", goldRing: "Anneau doré", blueFlame: "Flamme bleue", greenFlame: "Grande flamme verte", purpleFlame: "Flamme violette + musique de boss",
     lessonHead: "{lang} : leçon {n} sur {total} · {k}/{m} appris",
-    courseFirst: "Réponds juste deux fois à chaque mot en duel pour l'apprendre. Apprends les 10 pour ouvrir la leçon suivante.",
+    courseFirst: "Réponds juste une fois à un mot en duel pour l'apprendre. Apprends les 10 pour ouvrir la leçon suivante.",
     courseReview: "Les duels font aussi réviser les mots des leçons terminées ({n}).",
     pickTwo: "Choisis deux langues différentes.",
     practiceBtn: "S'entraîner", playBtn: "Jouer en survie",
@@ -1456,7 +1456,7 @@ const I18N = {
     days: "{n}일", looksOnly: "외형만 바뀌고 능력은 없어요: {x}.",
     noLook: "아직 외형 없음", goldRing: "금색 고리", blueFlame: "파란 불꽃", greenFlame: "큰 초록 불꽃", purpleFlame: "보라 불꽃 + 보스 음악",
     lessonHead: "{lang} 레슨 {n}/{total} · {k}/{m}개 익힘",
-    courseFirst: "대결에서 각 단어를 두 번 맞히면 익힌 거예요. 10개를 모두 익히면 다음 레슨이 열려요.",
+    courseFirst: "대결에서 단어를 한 번 맞히면 익힌 거예요. 10개를 모두 익히면 다음 레슨이 열려요.",
     courseReview: "대결에서는 끝낸 레슨({n}개)의 단어도 복습해요.",
     pickTwo: "서로 다른 두 언어를 고르세요.",
     practiceBtn: "단어 연습", playBtn: "서바이벌 시작",
@@ -1501,7 +1501,7 @@ const I18N = {
     days: "{n} araw", looksOnly: "Itsura lang, walang dagdag na lakas: {x}.",
     noLook: "Wala pang itsura", goldRing: "Gintong singsing", blueFlame: "Asul na apoy", greenFlame: "Malaking berdeng apoy", purpleFlame: "Lilang apoy + boss music",
     lessonHead: "{lang} lesson {n} ng {total} · {k}/{m} natutunan",
-    courseFirst: "Sagutin nang tama ang bawat salita nang dalawang beses sa duel para matutunan ito. Matutunan ang lahat ng 10 para mabuksan ang susunod na lesson.",
+    courseFirst: "Sagutin nang tama ang isang salita nang isang beses sa duel para matutunan ito. Matutunan ang lahat ng 10 para mabuksan ang susunod na lesson.",
     courseReview: "Nire-review din ng mga duel ang mga salita mula sa mga natapos mong lesson ({n}).",
     pickTwo: "Pumili ng dalawang magkaibang wika.",
     practiceBtn: "Mag-practice", playBtn: "Maglaro: survival",
@@ -1601,9 +1601,9 @@ if (!LANGS[settings.learn]) settings.learn = 'es';
 function saveSettings(){ try { localStorage.setItem('languageio-settings', JSON.stringify(settings)); } catch (e) {} }
 
 /* ----- curriculum: the course goes in order, 10 words per lesson.
-   A word is learned after 2 correct duel answers; learn all 10 and the next lesson opens.
+   A word is learned after 1 correct duel answer; learn all 10 and the next lesson opens.
    Duels use the current lesson's words 70% of the time and review older lessons 30% of the time. ----- */
-const LESSON_SIZE = 10, LESSONS = Math.ceil(CONCEPTS.length / LESSON_SIZE), MASTERY = 2;
+const LESSON_SIZE = 10, LESSONS = Math.ceil(CONCEPTS.length / LESSON_SIZE), MASTERY = 1;
 let progress = {lesson: 0, hits: {}};
 let progressFor = '';
 const progressKey = () => progressFor;
@@ -1611,6 +1611,9 @@ function loadProgress(learn = settings.learn, speak = settings.speak){
   progressFor = `languageio-course-${learn}-${speak}`;
   progress = {lesson: 0, hits: {}};
   try { const p = JSON.parse(localStorage.getItem(progressKey()) || 'null'); if (p && typeof p.lesson === 'number') progress = {lesson: clamp(p.lesson, 0, LESSONS-1), hits: p.hits || {}}; } catch (e) {}
+  let moved = false;
+  while (progress.lesson < LESSONS - 1 && learnedCount() >= lessonIdx(progress.lesson).length) { progress.lesson++; moved = true; }
+  if (moved) saveProgress();
 }
 function saveProgress(){ try { localStorage.setItem(progressKey(), JSON.stringify(progress)); } catch (e) {} }
 const lessonIdx = n => { const out = []; for (let i = n*LESSON_SIZE; i < Math.min(CONCEPTS.length, (n+1)*LESSON_SIZE); i++) out.push(i); return out; };
@@ -1627,7 +1630,7 @@ function pickConcept(){
   } else {
     const cur = lessonIdx(progress.lesson);
     const unlearned = cur.filter(i => (progress.hits[i] || 0) < MASTERY);
-    pool = unlearned.length && Math.random() < 0.75 ? unlearned : cur;
+    pool = unlearned.length ? unlearned : cur;
   }
   if (pool.length > 1) pool = pool.filter(i => i !== lastQ);
   return lastQ = pool[Math.floor(Math.random()*pool.length)];
