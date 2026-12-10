@@ -99,6 +99,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .p-front{font:800 clamp(30px,9vw,44px) var(--display);line-height:1.05;overflow-wrap:anywhere}
 .p-back{font:700 22px var(--body);color:var(--gold);overflow-wrap:anywhere}
 .p-hint{font-size:13px;color:var(--muted)}
+.p-star{align-self:center;justify-self:center;width:auto;margin:0 auto;padding:6px 14px;font-size:14px}
+.p-star.on{border-color:var(--gold);color:var(--gold)}
 .p-count{text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:420px){ .p-controls{grid-template-columns:1fr 1fr} }
 
@@ -302,7 +304,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     </div>
     <div class="p-controls">
       <div class="field"><label for="pScope" data-i18n="words">Words</label>
-        <select id="pScope"><option value="lesson" data-i18n="thisLesson">This lesson</option><option value="all" data-i18n="allSoFar">All lessons so far</option></select></div>
+        <select id="pScope"><option value="lesson" data-i18n="thisLesson">This lesson</option><option value="all" data-i18n="allSoFar">All lessons so far</option><option value="star" data-i18n="troubleWords">★ Trouble words</option></select></div>
       <div class="field"><label for="pOrder" data-i18n="order">Order</label>
         <select id="pOrder"><option value="course" data-i18n="courseOrder">Course order</option><option value="shuffle" data-i18n="shuffled">Shuffled</option><option value="hard" data-i18n="hardest">Hardest first</option><option value="reverse" data-i18n="newest">Newest first</option></select></div>
       <div class="field"><label for="pFront" data-i18n="showFirst">Show first</label>
@@ -315,6 +317,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <span class="p-hint" id="pHint">Tap to flip</span>
     </button>
     <div class="p-count" id="pCount"></div>
+    <button class="btn-ghost p-star" id="pStar" type="button">☆ Star it</button>
     <div class="btnrow">
       <button class="btn-ghost p-again" id="pAgain" type="button" data-i18n="again">Again</button>
       <button class="btn-primary" id="pGot" type="button" data-i18n="gotIt">Got it</button>
@@ -1350,7 +1353,7 @@ const I18N = {
     youAttacked: "You attacked {name}", attackedYou: "{name} attacked you",
     winEat: "Win: you eat them (+{n})", win: "Win: +{n}", loseEaten: "Lose: you get eaten", lose: "Lose: -{n}",
     level: "Level", lvlNormal: "Normal: pick the answer", lvlHard: "Hard: type the answer", typeIn: "Type it in {lang}", typeGo: "Go", tryAgain: "Not quite. Try again!",
-    playFriends: "👥 Play with friends", friendsTitle: "Play with friends", friendsIntro: "Make a room and share its code, or type a friend's code to join. Bots fill the empty spots.", createRoom: "Create a room", roomCode: "Room code", joinRoom: "Join room", roomHint: "Share this code. Friends tap Play with friends and type it in.", playersIn: "Players in the room", botsFill: "Real players have 👤 by their name. Bots fill the empty spots.", startMatch: "Start the match", waitingHost: "Waiting for the host to start…", matchOn: "A match is on. You'll play in the next one.", leaveRoom: "Leave room", backToRoom: "Back to room", roomNotFound: "No room with that code. Check it and try again.", hostLeft: "The host left, so the room closed.", connecting: "Connecting…", netError: "Couldn't connect. Check your internet and try again.", hostTag: "host", youTag: "you", roundWinner: "{name} won the round!", watchBtn: "👀 Watch the biggest", watching: "👀 Watching {name}", resultsBtn: "Results",
+    playFriends: "👥 Play with friends", friendsTitle: "Play with friends", friendsIntro: "Make a room and share its code, or type a friend's code to join. Bots fill the empty spots.", createRoom: "Create a room", roomCode: "Room code", joinRoom: "Join room", roomHint: "Share this code. Friends tap Play with friends and type it in.", playersIn: "Players in the room", botsFill: "Real players have 👤 by their name. Bots fill the empty spots.", startMatch: "Start the match", waitingHost: "Waiting for the host to start…", matchOn: "A match is on. You'll play in the next one.", leaveRoom: "Leave room", backToRoom: "Back to room", roomNotFound: "No room with that code. Check it and try again.", hostLeft: "The host left, so the room closed.", connecting: "Connecting…", netError: "Couldn't connect. Check your internet and try again.", hostTag: "host", youTag: "you", roundWinner: "{name} won the round!", watchBtn: "👀 Watch the biggest", watching: "👀 Watching {name}", resultsBtn: "Results", troubleWords: "★ Trouble words", noStars: "No trouble words yet. Words you miss in duels get a ★ and show up here.", starIt: "☆ Star it", starred: "★ Starred",
     answerFirst: "Answer first.", getReady: "Get ready…", thinking: "{name} is thinking…",
     unlocked: "Lesson {a} complete! Lesson {b} unlocked", notQuite: "Not quite. Waiting on your opponent…",
     youFirst: "You answered first!", oppFirst: "{name} answered first",
@@ -1395,7 +1398,7 @@ const I18N = {
     youAttacked: "Atacaste a {name}", attackedYou: "{name} te atacó",
     winEat: "Ganas: te lo comes (+{n})", win: "Ganas: +{n}", loseEaten: "Pierdes: te comen", lose: "Pierdes: -{n}",
     level: "Nivel", lvlNormal: "Normal: elige la respuesta", lvlHard: "Difícil: escribe la respuesta", typeIn: "Escríbelo en {lang}", typeGo: "Ir", tryAgain: "Casi. ¡Inténtalo otra vez!",
-    playFriends: "👥 Jugar con amigos", friendsTitle: "Jugar con amigos", friendsIntro: "Crea una sala y comparte su código, o escribe el código de un amigo para unirte. Los bots llenan los lugares vacíos.", createRoom: "Crear una sala", roomCode: "Código de la sala", joinRoom: "Unirse", roomHint: "Comparte este código. Tus amigos tocan Jugar con amigos y lo escriben.", playersIn: "Jugadores en la sala", botsFill: "Los jugadores reales tienen 👤 junto a su nombre. Los bots llenan los lugares vacíos.", startMatch: "Empezar la partida", waitingHost: "Esperando a que el anfitrión empiece…", matchOn: "Hay una partida en curso. Jugarás en la siguiente.", leaveRoom: "Salir de la sala", backToRoom: "Volver a la sala", roomNotFound: "No hay ninguna sala con ese código. Revísalo e inténtalo otra vez.", hostLeft: "El anfitrión se fue y la sala se cerró.", connecting: "Conectando…", netError: "No se pudo conectar. Revisa tu internet e inténtalo otra vez.", hostTag: "anfitrión", youTag: "tú", roundWinner: "¡{name} ganó la ronda!", watchBtn: "👀 Ver al más grande", watching: "👀 Mirando a {name}", resultsBtn: "Resultados",
+    playFriends: "👥 Jugar con amigos", friendsTitle: "Jugar con amigos", friendsIntro: "Crea una sala y comparte su código, o escribe el código de un amigo para unirte. Los bots llenan los lugares vacíos.", createRoom: "Crear una sala", roomCode: "Código de la sala", joinRoom: "Unirse", roomHint: "Comparte este código. Tus amigos tocan Jugar con amigos y lo escriben.", playersIn: "Jugadores en la sala", botsFill: "Los jugadores reales tienen 👤 junto a su nombre. Los bots llenan los lugares vacíos.", startMatch: "Empezar la partida", waitingHost: "Esperando a que el anfitrión empiece…", matchOn: "Hay una partida en curso. Jugarás en la siguiente.", leaveRoom: "Salir de la sala", backToRoom: "Volver a la sala", roomNotFound: "No hay ninguna sala con ese código. Revísalo e inténtalo otra vez.", hostLeft: "El anfitrión se fue y la sala se cerró.", connecting: "Conectando…", netError: "No se pudo conectar. Revisa tu internet e inténtalo otra vez.", hostTag: "anfitrión", youTag: "tú", roundWinner: "¡{name} ganó la ronda!", watchBtn: "👀 Ver al más grande", watching: "👀 Mirando a {name}", resultsBtn: "Resultados", troubleWords: "★ Palabras difíciles", noStars: "Aún no hay palabras difíciles. Las que falles en duelos tendrán una ★ y aparecerán aquí.", starIt: "☆ Marcar", starred: "★ Marcada",
     answerFirst: "Responde primero.", getReady: "Prepárate…", thinking: "{name} está pensando…",
     unlocked: "¡Lección {a} completada! Lección {b} desbloqueada", notQuite: "Casi. Esperando a tu rival…",
     youFirst: "¡Respondiste primero!", oppFirst: "{name} respondió primero",
@@ -1440,7 +1443,7 @@ const I18N = {
     youAttacked: "Tu as attaqué {name}", attackedYou: "{name} t'a attaqué",
     winEat: "Victoire : tu le manges (+{n})", win: "Victoire : +{n}", loseEaten: "Défaite : tu es mangé", lose: "Défaite : -{n}",
     level: "Niveau", lvlNormal: "Normal : choisis la réponse", lvlHard: "Difficile : écris la réponse", typeIn: "Écris-le en {lang}", typeGo: "OK", tryAgain: "Pas tout à fait. Réessaie !",
-    playFriends: "👥 Jouer avec des amis", friendsTitle: "Jouer avec des amis", friendsIntro: "Crée une salle et partage son code, ou tape le code d'un ami pour la rejoindre. Des bots remplissent les places vides.", createRoom: "Créer une salle", roomCode: "Code de la salle", joinRoom: "Rejoindre", roomHint: "Partage ce code. Tes amis touchent Jouer avec des amis et le tapent.", playersIn: "Joueurs dans la salle", botsFill: "Les vrais joueurs ont 👤 à côté de leur nom. Des bots remplissent les places vides.", startMatch: "Lancer la partie", waitingHost: "On attend que l'hôte lance la partie…", matchOn: "Une partie est en cours. Tu joueras à la suivante.", leaveRoom: "Quitter la salle", backToRoom: "Retour à la salle", roomNotFound: "Aucune salle avec ce code. Vérifie-le et réessaie.", hostLeft: "L'hôte est parti, la salle est fermée.", connecting: "Connexion…", netError: "Connexion impossible. Vérifie ton internet et réessaie.", hostTag: "hôte", youTag: "toi", roundWinner: "{name} a gagné la manche !", watchBtn: "👀 Regarder le plus gros", watching: "👀 Tu regardes {name}", resultsBtn: "Résultats",
+    playFriends: "👥 Jouer avec des amis", friendsTitle: "Jouer avec des amis", friendsIntro: "Crée une salle et partage son code, ou tape le code d'un ami pour la rejoindre. Des bots remplissent les places vides.", createRoom: "Créer une salle", roomCode: "Code de la salle", joinRoom: "Rejoindre", roomHint: "Partage ce code. Tes amis touchent Jouer avec des amis et le tapent.", playersIn: "Joueurs dans la salle", botsFill: "Les vrais joueurs ont 👤 à côté de leur nom. Des bots remplissent les places vides.", startMatch: "Lancer la partie", waitingHost: "On attend que l'hôte lance la partie…", matchOn: "Une partie est en cours. Tu joueras à la suivante.", leaveRoom: "Quitter la salle", backToRoom: "Retour à la salle", roomNotFound: "Aucune salle avec ce code. Vérifie-le et réessaie.", hostLeft: "L'hôte est parti, la salle est fermée.", connecting: "Connexion…", netError: "Connexion impossible. Vérifie ton internet et réessaie.", hostTag: "hôte", youTag: "toi", roundWinner: "{name} a gagné la manche !", watchBtn: "👀 Regarder le plus gros", watching: "👀 Tu regardes {name}", resultsBtn: "Résultats", troubleWords: "★ Mots difficiles", noStars: "Pas encore de mots difficiles. Les mots ratés en duel reçoivent une ★ et apparaissent ici.", starIt: "☆ Marquer", starred: "★ Marqué",
     answerFirst: "Réponds en premier.", getReady: "Prépare-toi…", thinking: "{name} réfléchit…",
     unlocked: "Leçon {a} terminée ! Leçon {b} débloquée", notQuite: "Pas tout à fait. On attend ton adversaire…",
     youFirst: "Tu as répondu en premier !", oppFirst: "{name} a répondu en premier",
@@ -1485,7 +1488,7 @@ const I18N = {
     youAttacked: "{name}을(를) 공격했어요", attackedYou: "{name}이(가) 공격했어요",
     winEat: "이기면: 잡아먹기 (+{n})", win: "이기면: +{n}", loseEaten: "지면: 먹혀요", lose: "지면: -{n}",
     level: "난이도", lvlNormal: "보통: 답 고르기", lvlHard: "어려움: 답 입력하기", typeIn: "{lang}로 입력하세요", typeGo: "확인", tryAgain: "아쉬워요. 다시 해 보세요!",
-    playFriends: "👥 친구와 하기", friendsTitle: "친구와 하기", friendsIntro: "방을 만들고 코드를 공유하거나, 친구의 코드를 입력해 들어가세요. 빈자리는 봇이 채워요.", createRoom: "방 만들기", roomCode: "방 코드", joinRoom: "들어가기", roomHint: "이 코드를 공유하세요. 친구가 '친구와 하기'를 누르고 입력하면 돼요.", playersIn: "방에 있는 플레이어", botsFill: "실제 플레이어는 이름 옆에 👤가 있어요. 빈자리는 봇이 채워요.", startMatch: "게임 시작", waitingHost: "방장이 시작하기를 기다리는 중…", matchOn: "게임이 진행 중이에요. 다음 판에 참여해요.", leaveRoom: "방 나가기", backToRoom: "방으로 돌아가기", roomNotFound: "그 코드의 방이 없어요. 확인하고 다시 해 보세요.", hostLeft: "방장이 나가서 방이 닫혔어요.", connecting: "연결 중…", netError: "연결할 수 없어요. 인터넷을 확인하고 다시 해 보세요.", hostTag: "방장", youTag: "나", roundWinner: "{name}님이 이번 판에서 이겼어요!", watchBtn: "👀 가장 큰 블롭 보기", watching: "👀 {name} 관전 중", resultsBtn: "결과",
+    playFriends: "👥 친구와 하기", friendsTitle: "친구와 하기", friendsIntro: "방을 만들고 코드를 공유하거나, 친구의 코드를 입력해 들어가세요. 빈자리는 봇이 채워요.", createRoom: "방 만들기", roomCode: "방 코드", joinRoom: "들어가기", roomHint: "이 코드를 공유하세요. 친구가 '친구와 하기'를 누르고 입력하면 돼요.", playersIn: "방에 있는 플레이어", botsFill: "실제 플레이어는 이름 옆에 👤가 있어요. 빈자리는 봇이 채워요.", startMatch: "게임 시작", waitingHost: "방장이 시작하기를 기다리는 중…", matchOn: "게임이 진행 중이에요. 다음 판에 참여해요.", leaveRoom: "방 나가기", backToRoom: "방으로 돌아가기", roomNotFound: "그 코드의 방이 없어요. 확인하고 다시 해 보세요.", hostLeft: "방장이 나가서 방이 닫혔어요.", connecting: "연결 중…", netError: "연결할 수 없어요. 인터넷을 확인하고 다시 해 보세요.", hostTag: "방장", youTag: "나", roundWinner: "{name}님이 이번 판에서 이겼어요!", watchBtn: "👀 가장 큰 블롭 보기", watching: "👀 {name} 관전 중", resultsBtn: "결과", troubleWords: "★ 어려운 단어", noStars: "아직 어려운 단어가 없어요. 대결에서 틀린 단어에 ★가 붙고 여기에 나와요.", starIt: "☆ 표시하기", starred: "★ 표시됨",
     answerFirst: "먼저 맞히세요.", getReady: "준비하세요…", thinking: "{name}이(가) 생각 중…",
     unlocked: "레슨 {a} 완료! 레슨 {b} 열림", notQuite: "아쉬워요. 상대를 기다리는 중…",
     youFirst: "먼저 맞혔어요!", oppFirst: "{name}이(가) 먼저 맞혔어요",
@@ -1530,7 +1533,7 @@ const I18N = {
     youAttacked: "Inatake mo si {name}", attackedYou: "Inatake ka ni {name}",
     winEat: "Panalo: kakainin mo siya (+{n})", win: "Panalo: +{n}", loseEaten: "Talo: kakainin ka", lose: "Talo: -{n}",
     level: "Level", lvlNormal: "Normal: piliin ang sagot", lvlHard: "Mahirap: i-type ang sagot", typeIn: "I-type sa {lang}", typeGo: "Go", tryAgain: "Hindi pa tama. Subukan ulit!",
-    playFriends: "👥 Maglaro kasama ang mga kaibigan", friendsTitle: "Maglaro kasama ang mga kaibigan", friendsIntro: "Gumawa ng room at ibahagi ang code nito, o i-type ang code ng kaibigan para sumali. Pupunuin ng mga bot ang mga bakanteng puwesto.", createRoom: "Gumawa ng room", roomCode: "Code ng room", joinRoom: "Sumali", roomHint: "Ibahagi ang code na ito. I-tap ng mga kaibigan mo ang Maglaro kasama ang mga kaibigan at i-type ito.", playersIn: "Mga manlalaro sa room", botsFill: "May 👤 sa tabi ng pangalan ng mga totoong manlalaro. Pupunuin ng mga bot ang mga bakanteng puwesto.", startMatch: "Simulan ang laban", waitingHost: "Hinihintay ang host na magsimula…", matchOn: "May laban pang nagaganap. Sasali ka sa susunod.", leaveRoom: "Umalis sa room", backToRoom: "Bumalik sa room", roomNotFound: "Walang room na may ganyang code. Tingnan ito at subukan ulit.", hostLeft: "Umalis ang host kaya nagsara ang room.", connecting: "Kumokonekta…", netError: "Hindi makakonekta. Tingnan ang internet mo at subukan ulit.", hostTag: "host", youTag: "ikaw", roundWinner: "Nanalo si {name} sa round!", watchBtn: "👀 Panoorin ang pinakamalaki", watching: "👀 Pinapanood si {name}", resultsBtn: "Resulta",
+    playFriends: "👥 Maglaro kasama ang mga kaibigan", friendsTitle: "Maglaro kasama ang mga kaibigan", friendsIntro: "Gumawa ng room at ibahagi ang code nito, o i-type ang code ng kaibigan para sumali. Pupunuin ng mga bot ang mga bakanteng puwesto.", createRoom: "Gumawa ng room", roomCode: "Code ng room", joinRoom: "Sumali", roomHint: "Ibahagi ang code na ito. I-tap ng mga kaibigan mo ang Maglaro kasama ang mga kaibigan at i-type ito.", playersIn: "Mga manlalaro sa room", botsFill: "May 👤 sa tabi ng pangalan ng mga totoong manlalaro. Pupunuin ng mga bot ang mga bakanteng puwesto.", startMatch: "Simulan ang laban", waitingHost: "Hinihintay ang host na magsimula…", matchOn: "May laban pang nagaganap. Sasali ka sa susunod.", leaveRoom: "Umalis sa room", backToRoom: "Bumalik sa room", roomNotFound: "Walang room na may ganyang code. Tingnan ito at subukan ulit.", hostLeft: "Umalis ang host kaya nagsara ang room.", connecting: "Kumokonekta…", netError: "Hindi makakonekta. Tingnan ang internet mo at subukan ulit.", hostTag: "host", youTag: "ikaw", roundWinner: "Nanalo si {name} sa round!", watchBtn: "👀 Panoorin ang pinakamalaki", watching: "👀 Pinapanood si {name}", resultsBtn: "Resulta", troubleWords: "★ Mahirap na salita", noStars: "Wala pang mahirap na salita. Ang mga salitang namali mo sa duel ay may ★ at lalabas dito.", starIt: "☆ Markahan", starred: "★ Namarkahan",
     answerFirst: "Sumagot nang mauna.", getReady: "Humanda…", thinking: "Nag-iisip si {name}…",
     unlocked: "Tapos na ang Lesson {a}! Bukas na ang Lesson {b}", notQuite: "Hindi pa tama. Hinihintay ang kalaban mo…",
     youFirst: "Ikaw ang naunang sumagot!", oppFirst: "Naunang sumagot si {name}",
@@ -2875,9 +2878,9 @@ const pr = {deck: [], pos: 0, flipped: false, done: 0, total: 0, learn: 'es', sp
 function buildDeck(){
   pr.learn = $('learnIn').value; pr.speak = $('speakIn').value;
   loadProgress(pr.learn, pr.speak);
-  let ids = $('pScope').value === 'all'
-    ? Array.from({length: Math.min(CONCEPTS.length, (progress.lesson + 1)*LESSON_SIZE)}, (_, i) => i)
-    : lessonIdx(progress.lesson);
+  const soFar = Array.from({length: Math.min(CONCEPTS.length, (progress.lesson + 1)*LESSON_SIZE)}, (_, i) => i);
+  const scope = $('pScope').value;
+  let ids = scope === 'all' ? soFar : scope === 'star' ? soFar.filter(i => progress.miss[i]) : lessonIdx(progress.lesson);
   const order = $('pOrder').value;
   if (order === 'shuffle') shuffle(ids);
   else if (order === 'reverse') ids.reverse();
@@ -2888,6 +2891,13 @@ function buildDeck(){
 function showCard(){
   const card = $('pCard'), front = $('pFrontTxt'), back = $('pBackTxt');
   card.classList.toggle('flipped', pr.flipped);
+  $('pStar').hidden = pr.pos >= pr.deck.length;
+  if (!pr.total) {
+    $('pLang').textContent = ''; front.textContent = '★'; back.hidden = true;
+    $('pHint').textContent = t('noStars'); $('pCount').textContent = '';
+    $('pAgain').disabled = $('pGot').disabled = true;
+    return;
+  }
   if (pr.pos >= pr.deck.length) {
     $('pLang').textContent = t('deckDone');
     front.textContent = t('cards', {n: pr.total});
@@ -2899,7 +2909,10 @@ function showCard(){
   $('pAgain').disabled = $('pGot').disabled = false;
   const c = CONCEPTS[pr.deck[pr.pos]];
   const firstLang = $('pFront').value === 'learn' ? pr.learn : pr.speak, otherLang = firstLang === pr.learn ? pr.speak : pr.learn;
-  $('pLang').textContent = pr.flipped ? `${langName(firstLang)} → ${langName(otherLang)}` : langName(firstLang);
+  const starred = !!progress.miss[pr.deck[pr.pos]];
+  $('pLang').textContent = (starred ? '★ ' : '') + (pr.flipped ? `${langName(firstLang)} → ${langName(otherLang)}` : langName(firstLang));
+  $('pStar').textContent = starred ? t('starred') : t('starIt');
+  $('pStar').classList.toggle('on', starred);
   front.textContent = wordOf(c, firstLang);
   back.textContent = wordOf(c, otherLang);
   back.hidden = !pr.flipped;
@@ -2922,6 +2935,12 @@ $('pClose').addEventListener('click', () => { $('practice').hidden = true; $('st
 $('pCard').addEventListener('click', flipCard);
 $('pAgain').addEventListener('click', () => nextCard(true));
 $('pGot').addEventListener('click', () => nextCard(false));
+// star or unstar the card's word by hand (duels also star a word you miss and unstar it when you get it right)
+$('pStar').addEventListener('click', () => {
+  const id = pr.deck[pr.pos]; if (id == null) return;
+  if (progress.miss[id]) delete progress.miss[id]; else progress.miss[id] = 1;
+  saveProgress(); showCard();
+});
 ['pScope','pOrder','pFront'].forEach(id => $(id).addEventListener('change', buildDeck));
 addEventListener('keydown', e => {
   if ($('practice').hidden || e.target.tagName === 'SELECT') return;
