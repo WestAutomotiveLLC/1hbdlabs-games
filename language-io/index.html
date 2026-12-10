@@ -60,6 +60,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .chip{background:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .chip b{font-weight:700}
 .chip.done{border-color:var(--good);background:rgba(70,224,154,.12)}
+.chip.miss{border-color:var(--bad);background:rgba(255,92,92,.12)}
+.chip .star{color:#ffc94a;margin-right:3px}
 .err{margin:0;color:var(--bad);font-size:14px}
 .btn-primary{background:var(--gold);color:#241a00;border:0;border-radius:14px;padding:13px 16px;font:800 20px var(--display);cursor:pointer}
 .btn-primary:hover{filter:brightness(1.07)}
@@ -1604,13 +1606,13 @@ function saveSettings(){ try { localStorage.setItem('languageio-settings', JSON.
    A word is learned after 1 correct duel answer; learn all 10 and the next lesson opens.
    Duels use the current lesson's words 70% of the time and review older lessons 30% of the time. ----- */
 const LESSON_SIZE = 10, LESSONS = Math.ceil(CONCEPTS.length / LESSON_SIZE), MASTERY = 1;
-let progress = {lesson: 0, hits: {}};
+let progress = {lesson: 0, hits: {}, miss: {}};
 let progressFor = '';
 const progressKey = () => progressFor;
 function loadProgress(learn = settings.learn, speak = settings.speak){
   progressFor = `languageio-course-${learn}-${speak}`;
-  progress = {lesson: 0, hits: {}};
-  try { const p = JSON.parse(localStorage.getItem(progressKey()) || 'null'); if (p && typeof p.lesson === 'number') progress = {lesson: clamp(p.lesson, 0, LESSONS-1), hits: p.hits || {}}; } catch (e) {}
+  progress = {lesson: 0, hits: {}, miss: {}};
+  try { const p = JSON.parse(localStorage.getItem(progressKey()) || 'null'); if (p && typeof p.lesson === 'number') progress = {lesson: clamp(p.lesson, 0, LESSONS-1), hits: p.hits || {}, miss: p.miss || {}}; } catch (e) {}
   let moved = false;
   while (progress.lesson < LESSONS - 1 && learnedCount() >= lessonIdx(progress.lesson).length) { progress.lesson++; moved = true; }
   if (moved) saveProgress();
@@ -1630,7 +1632,8 @@ function pickConcept(){
   } else {
     const cur = lessonIdx(progress.lesson);
     const unlearned = cur.filter(i => (progress.hits[i] || 0) < MASTERY);
-    pool = unlearned.length ? unlearned : cur;
+    const missed = cur.filter(i => progress.miss[i]);
+    pool = unlearned.length ? unlearned : missed.length && Math.random() < 0.6 ? missed : cur;
   }
   if (pool.length > 1) pool = pool.filter(i => i !== lastQ);
   return lastQ = pool[Math.floor(Math.random()*pool.length)];
@@ -1685,9 +1688,15 @@ function typedMatch(guess, answer, lang){
 }
 // time to type: room to read, open the keyboard and type each letter (bots slow down to match)
 function typeTime(ans){ return clamp(4.5 + 0.5*[...normWord(ans)].length, 8, 22); }
+// A wrong answer stars the word (red on the start screen) until it's answered right again.
+function recordMiss(ci){
+  if (ci == null || progress.miss[ci]) return;
+  progress.miss[ci] = 1; saveProgress();
+}
 function recordCorrect(ci){
   const before = learnedCount();
   progress.hits[ci] = (progress.hits[ci] || 0) + 1;
+  delete progress.miss[ci];
   let unlocked = false;
   if (learnedCount() >= lessonIdx(progress.lesson).length && progress.lesson < LESSONS - 1) { progress.lesson++; unlocked = true; }
   saveProgress();
@@ -2698,7 +2707,7 @@ function answer(i){
   optBtns[i].classList.add(ok ? 'right' : 'wrong');
   optBtns.forEach(b => b.disabled = true);
   if (ok) gotItRight(du);
-  else { sfx.wrong(); setStatus(t('notQuite'), 'bad'); }
+  else { sfx.wrong(); setStatus(t('notQuite'), 'bad'); recordMiss(du.round.q.ci); }
   submitAnswer(du, ok);
 }
 // in a friend's room the host decides who answered first
@@ -2723,7 +2732,7 @@ function typeAnswer(){
   if (!normWord(dInput.value)) return;
   if (!typedMatch(dInput.value, q.answer, q.to)) {
     dInput.classList.remove('wrong'); void dInput.offsetWidth; dInput.classList.add('wrong');
-    sfx.wrong(); setStatus(t('tryAgain'), 'bad');
+    sfx.wrong(); setStatus(t('tryAgain'), 'bad'); recordMiss(q.ci);
     try { dInput.select(); } catch (e) {}
     return;
   }
@@ -2812,8 +2821,8 @@ function refreshStart(e){
     loadProgress(learn, speak);
     $('todayLbl').textContent = t('lessonHead', {lang: langName(learn), n: progress.lesson + 1, total: LESSONS, k: learnedCount(), m: lessonIdx(progress.lesson).length});
     $('chips').innerHTML = lessonIdx(progress.lesson).map(i => {
-      const c = CONCEPTS[i], done = (progress.hits[i] || 0) >= MASTERY;
-      return `<span class="chip${done ? ' done' : ''}"><b>${esc(wordOf(c, learn))}</b> ${esc(wordOf(c, speak))}</span>`;
+      const c = CONCEPTS[i], done = (progress.hits[i] || 0) >= MASTERY, miss = !!progress.miss[i];
+      return `<span class="chip${miss ? ' miss' : done ? ' done' : ''}">${miss ? '<span class="star">★</span>' : ''}<b>${esc(wordOf(c, learn))}</b> ${esc(wordOf(c, speak))}</span>`;
     }).join('');
     $('courseNote').textContent = progress.lesson > 0 ? t('courseReview', {n: progress.lesson}) : t('courseFirst');
   }
@@ -2977,7 +2986,7 @@ $('playBtn').addEventListener('click', startGame);
 $('againBtn').addEventListener('click', () => room.on ? backToRoom() : startGame());
 $('watchBtn').addEventListener('click', () => { spectating = true; $('over').hidden = true; $('watchBar').hidden = false; watchStep(); });
 $('resultsBtn').addEventListener('click', () => { spectating = false; $('watchBar').hidden = true; if (state === 'over') $('over').hidden = false; });
-$('menuBtn').addEventListener('click', () => { if (room.on) leaveRoom(); $('over').hidden = true; $('start').hidden = false; state = 'menu'; buildWorld(false); });
+$('menuBtn').addEventListener('click', () => { if (room.on) leaveRoom(); $('over').hidden = true; $('start').hidden = false; state = 'menu'; buildWorld(false); refreshStart(); });
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
 
 /* ================= rooms: play with friends =================
@@ -3102,7 +3111,7 @@ function leaveRoom(keepScreen){
   room.peerEnt = new Map();
   closeDuelUI();
   if (wasPeerGame || state !== 'menu') { if (player) player.duel = null; state = 'menu'; buildWorld(false); }
-  if (!keepScreen) { $('room').hidden = true; $('over').hidden = true; $('start').hidden = false; }
+  if (!keepScreen) { $('room').hidden = true; $('over').hidden = true; $('start').hidden = false; refreshStart(); }
 }
 function backToRoom(){
   $('over').hidden = true;
