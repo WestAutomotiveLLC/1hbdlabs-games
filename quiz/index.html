@@ -971,9 +971,15 @@ function teaches(key) {
   return l.indexOf(state.learn) >= 0 && l.indexOf(lang) >= 0;
 }
 
+// Where this visitor came from (utm_source, e.g. meta / snapchat / tiktok),
+// carried into the download link so App Store Connect can split quiz installs
+// by platform: quiz_en_meta, quiz_en_snapchat, ... (plain quiz_en if none).
+var QUIZ_SRC = (new URLSearchParams(location.search).get('utm_source') || '')
+  .toLowerCase().replace(/[^\w-]/g, '').slice(0, 20);
+
 function storeLink(key) {
   var g = GAMES[key];
-  return g.get ? g.get + '?s=quiz_' + lang : null;
+  return g.get ? g.get + '?s=quiz_' + lang + (QUIZ_SRC ? '_' + QUIZ_SRC : '') : null;
 }
 
 function gameCard(key, t) {
