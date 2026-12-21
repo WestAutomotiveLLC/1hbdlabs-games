@@ -1,4 +1,5 @@
 // Picks the homepage language for each visitor.
+// A ?lang= in the link (sent by our apps) picks the language outright.
 // First visit to the English homepage: if the browser's language is Spanish, French, Korean or Filipino/Tagalog,
 // go to that language's homepage. The EN/ES/FIL/FR/KO links in the header are the backup: tapping one
 // remembers the choice, so the site stops switching for that visitor.
@@ -14,9 +15,18 @@
   var script = document.currentScript;
   if (!script || !script.hasAttribute('data-home-redirect')) return;
 
+  // A link from one of our apps says which language its player reads (?lang=en, es, tl, fr or ko).
+  // That wins over the browser's language and is remembered like a header tap.
+  var fromLink = null;
+  try { fromLink = String(new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (_) {}
+  if (fromLink === 'en' || LANGS[fromLink]) {
+    fromLink = fromLink === 'en' ? 'en' : LANGS[fromLink];
+    try { localStorage.setItem(KEY, fromLink); } catch (_) {}
+  } else fromLink = null;
+
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (_) {}
-  var target = saved;
+  var target = fromLink || saved;
   if (!target) {
     var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
     for (var i = 0; i < list.length && !target; i++) {
