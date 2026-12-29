@@ -213,3 +213,19 @@ footer p { margin: 6px 0 0; }
 .lang-switch a { color: var(--muted); text-decoration: none; font-weight: 800; font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
 .lang-switch a:hover { color: var(--ink); }
 .lang-switch a[aria-current="true"] { color: #12130d; background: var(--lime); border-color: var(--lime); }
+
+/* Facts and answers pages */
+.facts { max-width: 980px; padding: 64px 0 20px; }
+.facts h1 { font-size: clamp(2.8rem, 7vw, 5.2rem); }
+.facts h2 { margin: 64px 0 18px; font-size: clamp(1.8rem, 3.6vw, 2.8rem); }
+.facts h3 { margin: 28px 0 8px; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.01em; }
+.facts p, .facts li { max-width: 760px; color: #d7d7d2; }
+.facts li { margin-bottom: 8px; }
+.facts li strong { color: var(--ink); }
+.facts p a, .facts li a, .facts table a { color: var(--lime); }
+.table-wrap { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.facts table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: .95rem; line-height: 1.45; }
+.facts table.words { min-width: 0; }
+.facts th, .facts td { padding: 14px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.facts thead th { border-top: 0; color: var(--lime); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.facts td { color: #d7d7d2; }
